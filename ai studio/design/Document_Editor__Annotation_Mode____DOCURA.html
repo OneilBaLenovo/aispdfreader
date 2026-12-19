@@ -1,0 +1,480 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document Editor (Annotation Mode) — DOCURA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="86574e14ba8521ab===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'doc-pdf-bg': '#FDF0F0',
+        'doc-pdf-fg': '#B42318',
+        'doc-word-bg': '#EEF4FC',
+        'doc-word-fg': '#1D4ED8',
+        'doc-excel-bg': '#ECF7F1',
+        'doc-excel-fg': '#157347',
+        'doc-ppt-bg': '#FDF3EC',
+        'doc-ppt-fg': '#B54708',
+        'doc-epub-bg': '#F3F1FC',
+        'doc-epub-fg': '#5925DC',
+        'doc-media-bg': '#F0F4F8',
+        'doc-media-fg': '#364152',
+        'light-background': '#F7F8FA',
+        'light-on-background': '#17191F',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#17191F',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F8FA',
+        'light-surface-container': '#F1F3F6',
+        'light-surface-container-high': '#E9EBEF',
+        'light-on-surface-variant': '#5A6070',
+        'light-primary': '#3D4785',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF0F8',
+        'light-on-primary-container': '#283063',
+        'light-secondary': '#5A6070',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#ECEEF4',
+        'light-on-secondary-container': '#17191F',
+        'light-outline': '#858B98',
+        'light-outline-variant': '#E9EBEF',
+        'light-success': '#1E7E48',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#E8F5ED',
+        'light-on-success-container': '#14532D',
+        'light-warning': '#9A6200',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3DC',
+        'light-on-warning-container': '#664000',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDECEC',
+        'light-on-error-container': '#8C1212',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="min-h-screen w-full max-w-[430px] mx-auto bg-light-background flex flex-col relative pb-36">
+
+    <!-- Samsung Notes-style Edit Top Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant px-gutter-sm h-14 flex items-center justify-between gap-gutter-xs">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="DocuraReader.html" aria-label="Save and exit edit mode" class="inline-flex items-center gap-1 h-9 px-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-90 shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+          <span class="text-label-md" data-design-text-token="label-md">Done</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-title text-title-sm text-light-on-surface truncate" data-design-text-token="title-sm">Q4 Architecture Brief.pdf</h1>
+          <span id="active-tool-status" class="font-body text-body-sm text-light-primary" data-design-text-token="body-sm">Fountain Pen • 3px</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-0.5 shrink-0">
+        <button id="btn-undo" type="button" aria-label="Undo last stroke" class="w-10 h-10 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">undo</span>
+        </button>
+        <button id="btn-redo" type="button" aria-label="Redo stroke" class="w-10 h-10 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">redo</span>
+        </button>
+        <button type="button" aria-label="Palm rejection and S-Pen mode" class="w-10 h-10 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pan_tool</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Document Canvas with Live Vector Annotations -->
+    <main class="flex-1 p-gutter-md flex flex-col">
+      <div class="relative bg-light-surface rounded-lg border border-light-outline-variant p-gutter-xl shadow-[0_2px_10px_rgba(23,25,31,0.04)] flex flex-col gap-gutter-lg min-h-[540px] overflow-hidden">
+
+        <!-- Underlying Document Content -->
+        <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-md">
+          <span class="px-gutter-sm py-0.5 rounded-sm bg-doc-pdf-bg text-doc-pdf-fg font-mono text-mono-sm" data-design-text-token="mono-sm">SECTION 03</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">p. 14</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Offline Storage &amp; Indexing</h2>
+          <p class="font-body text-body-md text-light-on-surface leading-relaxed text-pretty" data-design-text-token="body-md">
+            DOCURA stores all imported PDFs, Office documents, and EPUB volumes inside an
+            <span class="bg-light-warning-container px-1 rounded-sm">encrypted local sandbox</span>.
+            Full-text search indexes are built incrementally on-device without transmitting document contents.
+          </p>
+        </div>
+
+        <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+          <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Key Performance Targets</span>
+          <div class="grid grid-cols-2 gap-gutter-md pt-gutter-xs">
+            <div class="flex flex-col">
+              <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">&lt; 180 ms</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Cold page render</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">60 fps</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Ink &amp; zoom pan</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed text-pretty" data-design-text-token="body-md">
+          Page annotations—including freehand ink strokes, geometric shapes, and text highlights—are serialized as lightweight vector overlays.
+        </p>
+
+        <!-- Sample Vector Annotations Overlay (Circle, Straight Line, Square, Ink Note) -->
+        <svg id="annotation-svg" viewBox="0 0 358 520" class="absolute inset-0 w-full h-full pointer-events-auto touch-none" aria-label="Document annotation canvas">
+          <!-- Direct Straight Line underline under heading -->
+          <line x1="24" y1="103" x2="262" y2="103" class="stroke-doc-pdf-fg" stroke-width="2.5" stroke-linecap="round"></line>
+          <!-- Drawn Circle in open margin -->
+          <ellipse cx="76" cy="460" rx="32" ry="18" fill="none" class="stroke-light-primary" stroke-width="2.2"></ellipse>
+          <!-- Drawn Square in open margin -->
+          <rect x="148" y="442" width="52" height="36" rx="4" fill="none" class="stroke-doc-excel-fg" stroke-width="2"></rect>
+          <!-- Freehand ink margin note -->
+          <path d="M235 462 C258 448, 286 474, 318 454" fill="none" class="stroke-light-primary" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+
+      </div>
+    </main>
+
+    <!-- Samsung Notes-style Bottom Annotation & Shape Studio Dock -->
+    <section aria-label="Annotation tools" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-light-surface border-t border-light-outline-variant shadow-[0_-4px_20px_rgba(23,25,31,0.08)] flex flex-col">
+      <!-- Row 1: Pens, Highlighter, Eraser, Shapes (Circle, Square, Direct Line), Text & Lasso -->
+      <div class="flex items-center gap-gutter-xs overflow-x-auto no-scrollbar px-gutter-md py-gutter-sm border-b border-light-outline-variant">
+
+        <!-- Fountain Pen -->
+        <button type="button" data-tool="Fountain Pen" aria-pressed="true" class="tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md bg-light-primary-container text-light-primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 19L19 12L22 15L15 22H12V19Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"></path>
+            <path d="M18 13L16.5 5.5L2 2L5.5 16.5L13 18L18 13Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"></path>
+            <path d="M2 2L9.586 9.586" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+          </svg>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Fountain</span>
+        </button>
+
+        <!-- Ballpoint Pen -->
+        <button type="button" data-tool="Ballpoint Pen" aria-pressed="false" class="tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M17 3A2.828 2.828 0 1 1 21 7L7.5 20.5L2 22L3.5 16.5L17 3Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Ballpoint</span>
+        </button>
+
+        <!-- Calligraphy Pen -->
+        <button type="button" data-tool="Calligraphy Pen" aria-pressed="false" class="tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">stylus_note</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Brush</span>
+        </button>
+
+        <!-- Pencil -->
+        <button type="button" data-tool="Pencil" aria-pressed="false" class="tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Pencil</span>
+        </button>
+
+        <!-- Highlighter -->
+        <button type="button" data-tool="Highlighter" aria-pressed="false" class="tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">ink_highlighter</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Highlight</span>
+        </button>
+
+        <!-- Eraser -->
+        <button type="button" data-tool="Eraser" aria-pressed="false" class="tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">ink_eraser</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Eraser</span>
+        </button>
+
+        <div class="w-px h-8 bg-light-outline-variant shrink-0 mx-0.5"></div>
+
+        <!-- Circle Shape -->
+        <button type="button" data-tool="Circle Shape" aria-pressed="false" class="tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"></circle>
+          </svg>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Circle</span>
+        </button>
+
+        <!-- Square Shape -->
+        <button type="button" data-tool="Square Shape" aria-pressed="false" class="tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.8"></rect>
+          </svg>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Square</span>
+        </button>
+
+        <!-- Direct Straight Line -->
+        <button type="button" data-tool="Direct Line" aria-pressed="false" class="tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <line x1="4" y1="20" x2="20" y2="4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></line>
+          </svg>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Line</span>
+        </button>
+
+        <!-- Text Box -->
+        <button type="button" data-tool="Text Box" aria-pressed="false" class="tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">title</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Text</span>
+        </button>
+
+        <!-- Lasso Select -->
+        <button type="button" data-tool="Lasso Select" aria-pressed="false" class="tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lasso_select</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Lasso</span>
+        </button>
+
+      </div>
+
+      <!-- Row 2: Ink Color Swatches & Stroke Thickness -->
+      <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <!-- Colors -->
+        <div class="flex items-center gap-gutter-sm" role="group" aria-label="Ink colors">
+          <button type="button" data-color="indigo" aria-label="Indigo ink" class="swatch-btn w-6 h-6 rounded-full bg-light-primary ring-2 ring-offset-2 ring-light-primary"></button>
+          <button type="button" data-color="charcoal" aria-label="Charcoal ink" class="swatch-btn w-6 h-6 rounded-full bg-light-on-surface border border-light-outline-variant"></button>
+          <button type="button" data-color="crimson" aria-label="Crimson ink" class="swatch-btn w-6 h-6 rounded-full bg-doc-pdf-fg"></button>
+          <button type="button" data-color="forest" aria-label="Forest ink" class="swatch-btn w-6 h-6 rounded-full bg-doc-excel-fg"></button>
+          <button type="button" data-color="amber" aria-label="Amber ink" class="swatch-btn w-6 h-6 rounded-full bg-doc-ppt-fg"></button>
+          <button type="button" data-color="highlight" aria-label="Highlighter yellow" class="swatch-btn w-6 h-6 rounded-full bg-light-warning-container border border-light-outline"></button>
+        </div>
+
+        <!-- Stroke Thickness -->
+        <div class="flex items-center gap-gutter-sm" role="group" aria-label="Stroke thickness">
+          <button type="button" data-size="2px" aria-label="Thin stroke 2px" class="size-btn w-8 h-8 rounded-full flex items-center justify-center hover:bg-light-surface-container">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-on-surface"></span>
+          </button>
+          <button type="button" data-size="3px" aria-label="Medium stroke 3px" class="size-btn w-8 h-8 rounded-full bg-light-primary-container flex items-center justify-center">
+            <span class="w-2.5 h-2.5 rounded-full bg-light-primary"></span>
+          </button>
+          <button type="button" data-size="6px" aria-label="Thick stroke 6px" class="size-btn w-8 h-8 rounded-full flex items-center justify-center hover:bg-light-surface-container">
+            <span class="w-3.5 h-3.5 rounded-full bg-light-on-surface"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const statusEl = document.getElementById('active-tool-status');
+      let currentTool = 'Fountain Pen';
+      let currentSize = '3px';
+      let currentStrokeClass = 'stroke-light-primary';
+
+      function updateStatus() {
+        if (statusEl) statusEl.textContent = currentTool + ' \u2022 ' + currentSize;
+      }
+
+      document.querySelectorAll('.tool-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTool = btn.getAttribute('data-tool') || 'Fountain Pen';
+          document.querySelectorAll('.tool-btn').forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md bg-light-primary-container text-light-primary'
+              : 'tool-btn shrink-0 flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low';
+          });
+          updateStatus();
+        });
+      });
+
+      const colorMap = {
+        indigo: 'stroke-light-primary',
+        charcoal: 'stroke-light-on-surface',
+        crimson: 'stroke-doc-pdf-fg',
+        forest: 'stroke-doc-excel-fg',
+        amber: 'stroke-doc-ppt-fg',
+        highlight: 'stroke-light-warning',
+      };
+
+      document.querySelectorAll('.swatch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const c = btn.getAttribute('data-color') || 'indigo';
+          currentStrokeClass = colorMap[c] || 'stroke-light-primary';
+          document.querySelectorAll('.swatch-btn').forEach((s) => s.classList.remove('ring-2', 'ring-offset-2', 'ring-light-primary'));
+          btn.classList.add('ring-2', 'ring-offset-2', 'ring-light-primary');
+        });
+      });
+
+      document.querySelectorAll('.size-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentSize = btn.getAttribute('data-size') || '3px';
+          document.querySelectorAll('.size-btn').forEach((s) => s.classList.remove('bg-light-primary-container'));
+          btn.classList.add('bg-light-primary-container');
+          updateStatus();
+        });
+      });
+
+      // Live pointer drawing on the SVG overlay
+      const svg = document.getElementById('annotation-svg');
+      if (svg) {
+        let drawing = false;
+        let activeEl = null;
+        let startX = 0;
+        let startY = 0;
+        const addedNodes = [];
+
+        function getPt(e) {
+          const rect = svg.getBoundingClientRect();
+          const scaleX = 358 / rect.width;
+          const scaleY = 520 / rect.height;
+          return {
+            x: Math.round((e.clientX - rect.left) * scaleX),
+            y: Math.round((e.clientY - rect.top) * scaleY),
+          };
+        }
+
+        svg.addEventListener('pointerdown', (e) => {
+          drawing = true;
+          const pt = getPt(e);
+          startX = pt.x;
+          startY = pt.y;
+          const ns = 'http://www.w3.org/2000/svg';
+          if (currentTool === 'Circle Shape') {
+            activeEl = document.createElementNS(ns, 'ellipse');
+            activeEl.setAttribute('cx', String(startX));
+            activeEl.setAttribute('cy', String(startY));
+            activeEl.setAttribute('rx', '1');
+            activeEl.setAttribute('ry', '1');
+          } else if (currentTool === 'Square Shape') {
+            activeEl = document.createElementNS(ns, 'rect');
+            activeEl.setAttribute('x', String(startX));
+            activeEl.setAttribute('y', String(startY));
+            activeEl.setAttribute('width', '1');
+            activeEl.setAttribute('height', '1');
+          } else if (currentTool === 'Direct Line') {
+            activeEl = document.createElementNS(ns, 'line');
+            activeEl.setAttribute('x1', String(startX));
+            activeEl.setAttribute('y1', String(startY));
+            activeEl.setAttribute('x2', String(startX));
+            activeEl.setAttribute('y2', String(startY));
+          } else {
+            activeEl = document.createElementNS(ns, 'path');
+            activeEl.setAttribute('d', `M${startX} ${startY}`);
+          }
+          activeEl.setAttribute('fill', 'none');
+          activeEl.setAttribute('class', currentStrokeClass);
+          activeEl.setAttribute('stroke-width', parseInt(currentSize, 10) || 2);
+          activeEl.setAttribute('stroke-linecap', 'round');
+          svg.appendChild(activeEl);
+          addedNodes.push(activeEl);
+        });
+
+        svg.addEventListener('pointermove', (e) => {
+          if (!drawing || !activeEl) return;
+          const pt = getPt(e);
+          if (currentTool === 'Circle Shape') {
+            activeEl.setAttribute('rx', String(Math.abs(pt.x - startX)));
+            activeEl.setAttribute('ry', String(Math.abs(pt.y - startY)));
+          } else if (currentTool === 'Square Shape') {
+            activeEl.setAttribute('x', String(Math.min(startX, pt.x)));
+            activeEl.setAttribute('y', String(Math.min(startY, pt.y)));
+            activeEl.setAttribute('width', String(Math.abs(pt.x - startX)));
+            activeEl.setAttribute('height', String(Math.abs(pt.y - startY)));
+          } else if (currentTool === 'Direct Line') {
+            activeEl.setAttribute('x2', String(pt.x));
+            activeEl.setAttribute('y2', String(pt.y));
+          } else {
+            activeEl.setAttribute('d', activeEl.getAttribute('d') + ` L${pt.x} ${pt.y}`);
+          }
+        });
+
+        window.addEventListener('pointerup', () => {
+          drawing = false;
+          activeEl = null;
+        });
+
+        const undoBtn = document.getElementById('btn-undo');
+        if (undoBtn) {
+          undoBtn.addEventListener('click', () => {
+            const last = addedNodes.pop();
+            if (last && last.parentNode) last.parentNode.removeChild(last);
+          });
+        }
+      }
+    })();
+  </script>
+
+
+</body></html>

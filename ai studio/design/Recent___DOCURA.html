@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recent — DOCURA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="86574e14ba8521ab===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'doc-pdf-bg': '#FDF0F0',
+        'doc-pdf-fg': '#B42318',
+        'doc-word-bg': '#EEF4FC',
+        'doc-word-fg': '#1D4ED8',
+        'doc-excel-bg': '#ECF7F1',
+        'doc-excel-fg': '#157347',
+        'doc-ppt-bg': '#FDF3EC',
+        'doc-ppt-fg': '#B54708',
+        'doc-epub-bg': '#F3F1FC',
+        'doc-epub-fg': '#5925DC',
+        'doc-media-bg': '#F0F4F8',
+        'doc-media-fg': '#364152',
+        'light-background': '#F7F8FA',
+        'light-on-background': '#17191F',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#17191F',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F8FA',
+        'light-surface-container': '#F1F3F6',
+        'light-surface-container-high': '#E9EBEF',
+        'light-on-surface-variant': '#5A6070',
+        'light-primary': '#3D4785',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF0F8',
+        'light-on-primary-container': '#283063',
+        'light-secondary': '#5A6070',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#ECEEF4',
+        'light-on-secondary-container': '#17191F',
+        'light-outline': '#858B98',
+        'light-outline-variant': '#E9EBEF',
+        'light-success': '#1E7E48',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#E8F5ED',
+        'light-on-success-container': '#14532D',
+        'light-warning': '#9A6200',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3DC',
+        'light-on-warning-container': '#664000',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDECEC',
+        'light-on-error-container': '#8C1212',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="min-h-screen w-full max-w-[430px] mx-auto bg-light-background flex flex-col relative pb-[104px]">
+
+    <!-- Top App Bar (Shell Parity) -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-gutter-lg h-16 flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <button id="btn-open-drawer" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open navigation drawer" class="inline-flex items-center justify-center w-11 h-11 -ml-2 rounded-full text-light-on-surface hover:bg-light-surface-container active:bg-light-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+        </button>
+
+        <a href="#home" class="flex items-center gap-gutter-sm" aria-label="DOCURA Home">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="3" y="2" width="16" height="21" rx="3.5" class="fill-light-primary-container stroke-light-primary" stroke-width="1.75"></rect>
+            <rect x="9" y="5" width="16" height="21" rx="3.5" class="fill-light-surface stroke-light-primary" stroke-width="1.75"></rect>
+            <path d="M13 11.5H21M13 15.5H21M13 19.5H18" class="stroke-light-primary" stroke-width="1.75" stroke-linecap="round"></path>
+          </svg>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md tracking-tight text-light-on-surface">DOCURA</span>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search documents" class="inline-flex items-center justify-center w-11 h-11 rounded-full text-light-on-surface hover:bg-light-surface-container active:bg-light-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">search</span>
+        </button>
+
+        <button type="button" aria-label="Open profile and account" class="w-11 h-11 rounded-full flex items-center justify-center hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBcHzgCIF-ExLzEBSoBKQTmYh0Pti0oMiV4RyieblZmcZgwuUn1M8a8ZiO4Li4t7kpih6o11PuGFVPkavQr8w-NdWGDns4NfrjUG5sIpD8MwjTciwn1HxuZbbLsS_eYzqEWsSBXv0glnVL-UO5uoOiataQ_o5yFw9HI5PnJ0GWplvrI0shZ2TPI814OEYpjgZ4dwzKSffMTnlEuUXGI4ssjD8XwWkBxfhlgCrOeu_gmJPl2vmAq" alt="Maya Lin" class="w-8 h-8 rounded-full object-cover border border-light-outline-variant" data-stitch-original-src="2a561bd670b6f6f4===../../images/avatar_maya.jpg">
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-gutter-xl pt-gutter-lg px-page-margin">
+
+      <!-- Page Header -->
+      <section class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-0.5">
+          <h1 class="font-headline text-headline-lg-mobile text-light-on-surface" data-design-text-token="headline-lg-mobile">Recent</h1>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Chronological reading &amp; file history</p>
+        </div>
+        <button type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface border border-light-outline-variant font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">
+          <span data-design-text-token="label-md">Clear history</span>
+        </button>
+      </section>
+
+      <!-- Today -->
+      <section class="flex flex-col gap-gutter-sm" aria-labelledby="group-today">
+        <h2 id="group-today" class="font-title text-title-sm text-light-on-surface-variant" data-design-text-token="title-sm">Today</h2>
+        <ul data-component-id="list-trailing-action" data-component-type="list" data-component-variant="with-trailing-action" class="bg-light-surface rounded-lg border border-light-outline-variant divide-y divide-light-outline-variant">
+          <li class="px-gutter-md py-gutter-md flex items-center gap-gutter-md">
+            <div class="w-10 h-11 rounded bg-doc-pdf-bg text-doc-pdf-fg flex items-center justify-center shrink-0">
+              <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">PDF</span>
+            </div>
+            <div class="flex flex-col min-w-0 flex-1 gap-0.5">
+              <span class="font-title text-title-sm text-light-on-surface truncate" data-design-text-token="title-sm">Q4 Architecture Brief.pdf</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Page 18 of 28 • 2.8 MB • 9:42 AM</span>
+            </div>
+            <button type="button" aria-label="Options for Q4 Architecture Brief.pdf" class="w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+          <li class="px-gutter-md py-gutter-md flex items-center gap-gutter-md">
+            <div class="w-10 h-11 rounded bg-doc-word-bg text-doc-word-fg flex items-center justify-center shrink-0">
+              <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">DOC</span>
+            </div>
+            <div class="flex flex-col min-w-0 flex-1 gap-0.5">
+              <span class="font-title text-title-sm text-light-on-surface truncate" data-design-text-token="title-sm">Product Roadmap 2027.docx</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">DOCX • 1.2 MB • 8:15 AM</span>
+            </div>
+            <button type="button" aria-label="Options for Product Roadmap 2027.docx" class="w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Yesterday -->
+      <section class="flex flex-col gap-gutter-sm" aria-labelledby="group-yesterday">
+        <h2 id="group-yesterday" class="font-title text-title-sm text-light-on-surface-variant" data-design-text-token="title-sm">Yesterday</h2>
+        <ul data-component-id="list-trailing-action" data-component-type="list" data-component-variant="with-trailing-action" class="bg-light-surface rounded-lg border border-light-outline-variant divide-y divide-light-outline-variant">
+          <li class="px-gutter-md py-gutter-md flex items-center gap-gutter-md">
+            <div class="w-10 h-11 rounded bg-doc-epub-bg text-doc-epub-fg flex items-center justify-center shrink-0 overflow-hidden border border-light-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBkj0kUBwJpMzu-yqyohN5AjRwuXYVpoGlrrIF6Yfvg_FTSgC1e4bDOXwpo6BCs4VpkBp7uoLVJxTqPexvCohUF5ueh5jD7xlp7xyN3LsqZFXT5VsNIj4KSqhnXec0tk9FUmGgsouLds4wv-p_fak8DALnkFlzGcFGItlHh8anF_ywZLtTvCzNRbSAVZG29_JQisJC_1IFN6tOpZ--8JegD6Ms7l0QhyGCs9-VlYu1I8fONiMaCQMM19siyQpFONMA" alt="Grid Systems in Print" class="w-full h-full object-cover" data-stitch-original-src="3e54760ec6ce2fb9===../../images/cover_typography_book.jpg">
+            </div>
+            <div class="flex flex-col min-w-0 flex-1 gap-0.5">
+              <span class="font-title text-title-sm text-light-on-surface truncate" data-design-text-token="title-sm">Grid Systems in Print.epub</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Chapter 4 • 4.8 MB • 7:20 PM</span>
+            </div>
+            <button type="button" aria-label="Options for Grid Systems in Print.epub" class="w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+          <li class="px-gutter-md py-gutter-md flex items-center gap-gutter-md">
+            <div class="w-10 h-11 rounded bg-doc-ppt-bg text-doc-ppt-fg flex items-center justify-center shrink-0">
+              <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">PPT</span>
+            </div>
+            <div class="flex flex-col min-w-0 flex-1 gap-0.5">
+              <span class="font-title text-title-sm text-light-on-surface truncate" data-design-text-token="title-sm">Series B Pitch Deck.pptx</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">24 slides • 8.6 MB • 2:10 PM</span>
+            </div>
+            <button type="button" aria-label="Options for Series B Pitch Deck.pptx" class="w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Previous 7 Days -->
+      <section class="flex flex-col gap-gutter-sm" aria-labelledby="group-7days">
+        <h2 id="group-7days" class="font-title text-title-sm text-light-on-surface-variant" data-design-text-token="title-sm">Previous 7 Days</h2>
+        <ul data-component-id="list-trailing-action" data-component-type="list" data-component-variant="with-trailing-action" class="bg-light-surface rounded-lg border border-light-outline-variant divide-y divide-light-outline-variant">
+          <li class="px-gutter-md py-gutter-md flex items-center gap-gutter-md">
+            <div class="w-10 h-11 rounded bg-doc-excel-bg text-doc-excel-fg flex items-center justify-center shrink-0">
+              <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">XLS</span>
+            </div>
+            <div class="flex flex-col min-w-0 flex-1 gap-0.5">
+              <span class="font-title text-title-sm text-light-on-surface truncate" data-design-text-token="title-sm">FY27 Budget Forecast.xlsx</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">XLSX • 920 KB • Dec 17</span>
+            </div>
+            <button type="button" aria-label="Options for FY27 Budget Forecast.xlsx" class="w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+          <li class="px-gutter-md py-gutter-md flex items-center gap-gutter-md">
+            <div class="w-10 h-11 rounded bg-doc-media-bg text-doc-media-fg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">headphones</span>
+            </div>
+            <div class="flex flex-col min-w-0 flex-1 gap-0.5">
+              <span class="font-title text-title-sm text-light-on-surface truncate" data-design-text-token="title-sm">Design Review Recording.m4a</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">AUDIO • 14.3 MB • Dec 15</span>
+            </div>
+            <button type="button" aria-label="Options for Design Review Recording.m4a" class="w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Earlier -->
+      <section class="flex flex-col gap-gutter-sm" aria-labelledby="group-earlier">
+        <h2 id="group-earlier" class="font-title text-title-sm text-light-on-surface-variant" data-design-text-token="title-sm">Earlier</h2>
+        <ul data-component-id="list-trailing-action" data-component-type="list" data-component-variant="with-trailing-action" class="bg-light-surface rounded-lg border border-light-outline-variant divide-y divide-light-outline-variant">
+          <li class="px-gutter-md py-gutter-md flex items-center gap-gutter-md">
+            <div class="w-10 h-11 rounded bg-light-surface-container text-light-on-surface-variant flex items-center justify-center shrink-0">
+              <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">ZIP</span>
+            </div>
+            <div class="flex flex-col min-w-0 flex-1 gap-0.5">
+              <span class="font-title text-title-sm text-light-on-surface truncate" data-design-text-token="title-sm">Brand_Assets_v3.zip</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">ARCHIVE • 42.0 MB • Dec 08</span>
+            </div>
+            <button type="button" aria-label="Options for Brand_Assets_v3.zip" class="w-11 h-11 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Android Bottom Navigation (Shell Parity, Recent active) -->
+    <nav aria-label="Primary navigation" data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-20 bg-light-surface border-t border-light-outline-variant py-gutter-sm px-gutter-xs grid grid-cols-5">
+      <a href="#home" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface font-label">
+        <span class="px-gutter-md py-0.5 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        </span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+
+      <a href="#browse" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface font-label">
+        <span class="px-gutter-md py-0.5 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_open</span>
+        </span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Browse</span>
+      </a>
+
+      <a href="#favorites" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface font-label">
+        <span class="px-gutter-md py-0.5 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">star</span>
+        </span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Favorites</span>
+      </a>
+
+      <a href="#recent" aria-current="page" class="flex flex-col items-center gap-gutter-xs text-light-primary font-label">
+        <span class="px-gutter-md py-0.5 rounded-full bg-light-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">schedule</span>
+        </span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Recent</span>
+      </a>
+
+      <a href="#tools" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface font-label">
+        <span class="px-gutter-md py-0.5 rounded-full flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">handyman</span>
+        </span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Tools</span>
+      </a>
+    </nav>
+
+    <!-- Navigation Drawer Overlay -->
+    <div id="drawer-overlay" hidden class="fixed inset-0 z-40 bg-light-on-surface/30 flex justify-start">
+      <aside class="w-[300px] max-w-[85vw] min-h-screen bg-light-surface border-r border-light-outline-variant flex flex-col justify-between p-gutter-lg overflow-y-auto">
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between pb-gutter-md border-b border-light-outline-variant">
+            <div class="flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBcHzgCIF-ExLzEBSoBKQTmYh0Pti0oMiV4RyieblZmcZgwuUn1M8a8ZiO4Li4t7kpih6o11PuGFVPkavQr8w-NdWGDns4NfrjUG5sIpD8MwjTciwn1HxuZbbLsS_eYzqEWsSBXv0glnVL-UO5uoOiataQ_o5yFw9HI5PnJ0GWplvrI0shZ2TPI814OEYpjgZ4dwzKSffMTnlEuUXGI4ssjD8XwWkBxfhlgCrOeu_gmJPl2vmAq" alt="Maya Lin" class="w-11 h-11 rounded-full object-cover border border-light-outline-variant" data-stitch-original-src="2a561bd670b6f6f4===../../images/avatar_maya.jpg">
+              <div class="flex flex-col">
+                <span class="font-title text-title-sm text-light-on-surface" data-design-text-token="title-sm">Maya Lin</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Local Vault Active</span>
+              </div>
+            </div>
+            <button id="btn-close-drawer" type="button" aria-label="Close navigation drawer" class="w-10 h-10 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <nav aria-label="Drawer navigation">
+            <ul data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive" class="flex flex-col gap-gutter-xs">
+              <li><a href="#home" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body"><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">home</span><span class="text-body-md" data-design-text-token="body-md">Home</span></a></li>
+              <li><a href="#all-documents" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body"><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">description</span><span class="text-body-md" data-design-text-token="body-md">All Documents</span></a></li>
+              <li><a href="#recent-files" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-light-primary-container text-light-on-primary-container font-label"><span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">schedule</span><span class="text-label-lg" data-design-text-token="label-lg">Recent Files</span></a></li>
+              <li><a href="#favorites" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body"><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">star</span><span class="text-body-md" data-design-text-token="body-md">Favorites</span></a></li>
+              <li><a href="#bookmarks" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body"><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">bookmark</span><span class="text-body-md" data-design-text-token="body-md">Bookmarks</span></a></li>
+              <li><a href="#collections" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body"><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">collections_bookmark</span><span class="text-body-md" data-design-text-token="body-md">Collections</span></a></li>
+              <li><a href="#downloads" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body"><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">download</span><span class="text-body-md" data-design-text-token="body-md">Downloads</span></a></li>
+              <li><a href="#trash" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body"><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">delete</span><span class="text-body-md" data-design-text-token="body-md">Trash</span></a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-xs">
+          <a href="#settings" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body"><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">settings</span><span class="text-body-md" data-design-text-token="body-md">Settings</span></a>
+          <a href="#help" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body"><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">help</span><span class="text-body-md" data-design-text-token="body-md">Help &amp; Support</span></a>
+          <a href="#about" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface hover:bg-light-surface-container-low font-body"><span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">info</span><span class="text-body-md" data-design-text-token="body-md">About Docura</span></a>
+        </div>
+      </aside>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const drawer = document.getElementById('drawer-overlay');
+      const openDrawerBtn = document.getElementById('btn-open-drawer');
+      const closeDrawerBtn = document.getElementById('btn-close-drawer');
+      if (openDrawerBtn && drawer) openDrawerBtn.addEventListener('click', () => { drawer.hidden = false; });
+      if (closeDrawerBtn && drawer) closeDrawerBtn.addEventListener('click', () => { drawer.hidden = true; });
+      if (drawer) drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.hidden = true; });
+    })();
+  </script>
+
+
+</body></html>

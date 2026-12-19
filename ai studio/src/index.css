@@ -1,0 +1,531 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Document format colors */
+  --color-doc-pdf-bg: #fdf0f0;
+  --color-doc-pdf-fg: #b42318;
+  --color-doc-word-bg: #eef4fc;
+  --color-doc-word-fg: #1d4ed8;
+  --color-doc-excel-bg: #ecf7f1;
+  --color-doc-excel-fg: #157347;
+  --color-doc-ppt-bg: #fdf3ec;
+  --color-doc-ppt-fg: #b54708;
+  --color-doc-epub-bg: #f3f1fc;
+  --color-doc-epub-fg: #5925dc;
+  --color-doc-media-bg: #f0f4f8;
+  --color-doc-media-fg: #364152;
+
+  /* Light theme tokens from Stitch DOCURA */
+  --color-light-background: #f7f8fa;
+  --color-light-on-background: #17191f;
+  --color-light-surface: #ffffff;
+  --color-light-on-surface: #17191f;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #f7f8fa;
+  --color-light-surface-container: #f1f3f6;
+  --color-light-surface-container-high: #e9ebef;
+  --color-light-on-surface-variant: #5a6070;
+  --color-light-primary: #3d4785;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #eef0f8;
+  --color-light-on-primary-container: #283063;
+  --color-light-secondary: #5a6070;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #eceef4;
+  --color-light-on-secondary-container: #17191f;
+  --color-light-outline: #858b98;
+  --color-light-outline-variant: #e9ebef;
+  --color-light-success: #1e7e48;
+  --color-light-on-success: #ffffff;
+  --color-light-success-container: #e8f5ed;
+  --color-light-on-success-container: #14532d;
+  --color-light-warning: #9a6200;
+  --color-light-on-warning: #ffffff;
+  --color-light-warning-container: #fef3dc;
+  --color-light-on-warning-container: #664000;
+  --color-light-error: #ba1a1a;
+  --color-light-on-error: #ffffff;
+  --color-light-error-container: #fdecec;
+  --color-light-on-error-container: #8c1212;
+
+  /* Typography */
+  --font-display: "Red Hat Text", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Red Hat Text", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Red Hat Text", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Radio Canada Big", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Radio Canada Big", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, monospace;
+
+  /* Type scale */
+  --text-display-lg: 32px;
+  --text-display-lg--line-height: 38px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 600;
+
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 34px;
+  --text-display-lg-mobile--letter-spacing: -0.4px;
+  --text-display-lg-mobile--font-weight: 600;
+
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 30px;
+  --text-headline-lg--letter-spacing: -0.3px;
+  --text-headline-lg--font-weight: 600;
+
+  --text-headline-lg-mobile: 22px;
+  --text-headline-lg-mobile--line-height: 28px;
+  --text-headline-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg-mobile--font-weight: 600;
+
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 24px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--letter-spacing: -0.1px;
+  --text-title-md--font-weight: 600;
+
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
+  --text-title-sm--letter-spacing: 0px;
+  --text-title-sm--font-weight: 600;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+  --text-body-sm--letter-spacing: 0.1px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 500;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 500;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--font-weight: 500;
+
+  /* Spacing aliases from Stitch */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 28px;
+  --spacing-page-margin: 16px;
+
+  /* Motion */
+  --transition-duration-state-change: 100ms;
+  --transition-duration-surface-enter: 220ms;
+  --transition-duration-surface-exit: 150ms;
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+/* Hide scrollbars everywhere while keeping touch, wheel, and keyboard scrolling smooth */
+html,
+body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.safe-top-bar {
+  padding-top: env(safe-area-inset-top, 0px);
+  height: calc(4rem + env(safe-area-inset-top, 0px));
+}
+
+.safe-header-offset {
+  padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+}
+
+.safe-reader-bar {
+  padding-top: env(safe-area-inset-top, 0px);
+  height: calc(3.5rem + env(safe-area-inset-top, 0px));
+}
+
+.safe-bottom-bar {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.safe-fab-offset {
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+
+.safe-main-bottom {
+  padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+}
+
+html,
+body,
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Smooth sheet/drawer enter transitions */
+@keyframes sheetSlideUp {
+  from {
+    transform: translate3d(0, 20px, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Directional mobile-app page transitions */
+@keyframes pageSlideFromRight {
+  from {
+    transform: translate3d(26px, 0, 0);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes pageSlideFromLeft {
+  from {
+    transform: translate3d(-26px, 0, 0);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes pageFadeUp {
+  from {
+    transform: translate3d(0, 14px, 0) scale(0.99);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes readerOpen {
+  from {
+    transform: translate3d(0, 18px, 0) scale(0.972);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes editorFocusIn {
+  from {
+    transform: scale(0.982);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes navPillPop {
+  from {
+    transform: scaleX(0.65);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.animate-sheet-in {
+  animation: sheetSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-drawer-in {
+  animation: drawerSlideIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 180ms ease-out forwards;
+}
+
+.animate-page-right {
+  animation: pageSlideFromRight 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-page-left {
+  animation: pageSlideFromLeft 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-page-up {
+  animation: pageFadeUp 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-reader-open {
+  animation: readerOpen 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-editor-open {
+  animation: editorFocusIn 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.animate-nav-pill {
+  animation: navPillPop 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Home Greeting Joyful Animation */
+@keyframes greetingCharRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2.5px, 0) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes greetingNamePop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.84) rotate(-4deg);
+  }
+  62% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.08) rotate(1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes greetingGradientSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  55% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes greetingUnderlineDraw {
+  0% {
+    stroke-dashoffset: 130;
+    opacity: 0.25;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.92;
+  }
+}
+
+@keyframes greetingSparklePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.1) rotate(-35deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.25) rotate(12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.35) translate3d(0, -10px, 0) rotate(55deg);
+  }
+}
+
+@keyframes greetingEmblemPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) rotate(-18deg);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.1) rotate(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes greetingMoonSway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes greetingSunSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes greetingStarTwinkle {
+  0%, 100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.65);
+  }
+}
+
+@keyframes greetingSubtitleIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.greeting-char {
+  display: inline-block;
+  animation: greetingCharRise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.greeting-name-char {
+  display: inline-block;
+  padding-bottom: 2px;
+  background-image: linear-gradient(110deg, #3d4785 0%, #6355c7 38%, #d97706 68%, #3d4785 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation-name: greetingNamePop, greetingGradientSweep;
+  animation-duration: 520ms, 1900ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1), ease-in-out;
+  animation-fill-mode: backwards, both;
+}
+
+.greeting-underline-draw {
+  stroke-dasharray: 130;
+  stroke-dashoffset: 130;
+  animation: greetingUnderlineDraw 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.greeting-sparkle-pop {
+  opacity: 0;
+  animation: greetingSparklePop 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.greeting-emblem-pop {
+  animation: greetingEmblemPop 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.greeting-moon-sway {
+  transform-origin: center;
+  animation: greetingMoonSway 4.2s ease-in-out 580ms infinite;
+}
+
+.greeting-sun-spin {
+  transform-origin: center;
+  animation: greetingSunSpin 18s linear infinite;
+}
+
+.greeting-ray-pulse {
+  transform-origin: 12px 16px;
+  animation: greetingStarTwinkle 2.8s ease-in-out infinite;
+}
+
+.greeting-star-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: greetingStarTwinkle 2.1s ease-in-out infinite;
+}
+
+.greeting-star-twinkle-delay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: greetingStarTwinkle 2.4s ease-in-out 0.7s infinite;
+}
+
+.greeting-subtitle-in {
+  animation: greetingSubtitleIn 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}

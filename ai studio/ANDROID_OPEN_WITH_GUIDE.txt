@@ -1,0 +1,637 @@
+================================================================================
+DOCURA — ANDROID "OPEN WITH" MENU GUIDE (CAPACITOR APK)
+================================================================================
+
+QUESTION:
+If someone taps a PDF (or DOCX, XLSX, PPTX, EPUB, TXT, image, etc.) in their
+phone's File Explorer, will Android show DOCURA in the "Open with" menu?
+
+SHORT ANSWER:
+NO — not automatically. Just running `npm run build` + Capacitor only packages
+the web app into an APK. To make DOCURA appear in Android's "Open with" menu
+AND actually open the tapped file inside DOCURA's reader, you need 3 parts:
+
+  1. Register file types in AndroidManifest.xml (so Android lists DOCURA).
+  2. Handle the incoming Android Intent in Java (read the content:// URI,
+     grab the real filename, copy it into app cache while permission is active).
+  3. Pass the File into DOCURA's existing `store.importFiles([file])` and
+     `openDoc(id)` inside `src/App.tsx`.
+
+Everything below is written specifically for THIS DOCURA codebase.
+
+
+================================================================================
+STEP 1 — SET UP CAPACITOR & BUILD ANDROID PROJECT
+================================================================================
+
+Run these commands inside your project folder:
+
+  npm install
+  npm run build
+  npm install @capacitor/core @capacitor/cli @capacitor/android
+  npx cap init "DOCURA" "com.docura.app" --web-dir dist
+  npx cap add android
+  npx cap sync android
+
+Notes:
+- This project already has `base: './'` in vite.config.ts and bundles the
+  PDF.js worker locally with zero external font/network dependencies.
+- After every web code change, run:
+    npm run build && npx cap sync android
+
+
+================================================================================
+STEP 2 — REGISTER FILE TYPES IN AndroidManifest.xml
+================================================================================
+
+Open:
+  android/app/src/main/AndroidManifest.xml
+
+Find your `<activity android:name=".MainActivity" ...>`.
+
+1) Make sure `android:launchMode="singleTask"` is set on MainActivity so
+   tapping another file while DOCURA is already open reuses the same app
+   window instead of opening a second copy.
+
+2) Inside `<activity ...>`, KEEP the existing LAUNCHER intent-filter, and ADD
+   the `<intent-filter>` blocks below right after it:
+
+--------------------------------------------------------------------------------
+<activity
+    android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+    android:name=".MainActivity"
+    android:label="@string/title_activity_main"
+    android:theme="@style/AppTheme.NoActionBarLaunch"
+    android:launchMode="singleTask"
+    android:exported="true">
+
+    <!-- Existing launcher filter (keep this!) -->
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+    </intent-filter>
+
+    <!-- Open With: All supported document & media MIME types -->
+    <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="content" />
+        <data android:scheme="file" />
+
+        <!-- PDF -->
+        <data android:mimeType="application/pdf" />
+
+        <!-- Word / Docs / RTF / ODT -->
+        <data android:mimeType="application/msword" />
+        <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+        <data android:mimeType="application/rtf" />
+        <data android:mimeType="text/rtf" />
+        <data android:mimeType="application/vnd.oasis.opendocument.text" />
+
+        <!-- Excel / Spreadsheets / CSV -->
+        <data android:mimeType="application/vnd.ms-excel" />
+        <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <data android:mimeType="application/vnd.oasis.opendocument.spreadsheet" />
+        <data android:mimeType="text/csv" />
+        <data android:mimeType="text/comma-separated-values" />
+
+        <!-- PowerPoint / Slides -->
+        <data android:mimeType="application/vnd.ms-powerpoint" />
+        <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+        <data android:mimeType="application/vnd.oasis.opendocument.presentation" />
+
+        <!-- EPUB -->
+        <data android:mimeType="application/epub+zip" />
+
+        <!-- Plain Text / Markdown / Code -->
+        <data android:mimeType="text/plain" />
+        <data android:mimeType="text/markdown" />
+        <data android:mimeType="application/json" />
+        <data android:mimeType="text/html" />
+        <data android:mimeType="application/xml" />
+        <data android:mimeType="text/xml" />
+
+        <!-- Archives -->
+        <data android:mimeType="application/zip" />
+        <data android:mimeType="application/x-zip-compressed" />
+        <data android:mimeType="application/x-rar-compressed" />
+        <data android:mimeType="application/x-7z-compressed" />
+        <data android:mimeType="application/x-tar" />
+        <data android:mimeType="application/gzip" />
+
+        <!-- Images, Audio, Video (remove any you don't want DOCURA listed for) -->
+        <data android:mimeType="image/*" />
+        <data android:mimeType="audio/*" />
+        <data android:mimeType="video/*" />
+    </intent-filter>
+
+    <!-- Optional: "Share to DOCURA" menu entry (ACTION_SEND) -->
+    <intent-filter>
+        <action android:name="android.intent.action.SEND" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="application/pdf" />
+        <data android:mimeType="application/msword" />
+        <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+        <data android:mimeType="application/vnd.ms-excel" />
+        <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <data android:mimeType="application/vnd.ms-powerpoint" />
+        <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation" />
+        <data android:mimeType="application/epub+zip" />
+        <data android:mimeType="application/zip" />
+        <data android:mimeType="text/*" />
+        <data android:mimeType="image/*" />
+    </intent-filter>
+
+    <!-- Optional fallback for file managers that send application/octet-stream
+         with an .epub / .docx / .pdf / .xlsx / .pptx extension -->
+    <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="content" />
+        <data android:scheme="file" />
+        <data android:mimeType="application/octet-stream" />
+        <data android:host="*" />
+        <data android:pathPattern=".*\\.pdf" />
+        <data android:pathPattern=".*\\.PDF" />
+        <data android:pathPattern=".*\\.docx" />
+        <data android:pathPattern=".*\\.doc" />
+        <data android:pathPattern=".*\\.xlsx" />
+        <data android:pathPattern=".*\\.xls" />
+        <data android:pathPattern=".*\\.csv" />
+        <data android:pathPattern=".*\\.pptx" />
+        <data android:pathPattern=".*\\.ppt" />
+        <data android:pathPattern=".*\\.epub" />
+        <data android:pathPattern=".*\\.txt" />
+        <data android:pathPattern=".*\\.zip" />
+    </intent-filter>
+</activity>
+--------------------------------------------------------------------------------
+
+NOTE ON SUPPORTED EXTENSIONS:
+DOCURA's `inferCategoryFromName()` in `src/data/seedData.ts` recognizes:
+  PDF   : pdf
+  Word  : doc, docx, rtf, odt
+  Excel : xls, xlsx, csv, ods
+  PPT   : ppt, pptx, key, odp
+  EPUB  : epub, mobi, azw3
+  Images: png, jpg, jpeg, webp, gif, svg, bmp
+  Audio : mp3, m4a, wav, flac, ogg, aac
+  Video : mp4, mov, webm, mkv, m4v
+  Zip   : zip, rar, 7z, tar, gz
+
+IMPORTANT:
+If you only want DOCURA to show up for documents (not for every photo/song/video
+on the phone), simply remove the `image/*`, `audio/*`, and `video/*` lines above.
+
+
+================================================================================
+STEP 3 — ADD A NATIVE ANDROID BRIDGE (NO EXTRA PLUGIN NEEDED)
+================================================================================
+
+Why a tiny custom Capacitor plugin instead of base64 strings?
+- On Android 10–15, File Explorer gives you a `content://` URI with TEMPORARY
+  read permission. Copying it immediately into `getCacheDir()` prevents
+  "Permission denied" errors later.
+- Android `content://` URIs often look like `content://media/external/file/4821`
+  with NO `.pdf` extension. Reading `OpenableColumns.DISPLAY_NAME` preserves the
+  REAL filename (e.g. `Invoice_March.pdf`), which DOCURA needs so
+  `inferCategoryFromName(file.name)` picks the right PDF/DOCX/XLSX/EPUB viewer.
+- Passing the cached file path via `Capacitor.convertFileSrc(path)` lets the
+  WebView stream it with `fetch()` directly as a `Blob` — fast and safe even
+  for large 50MB+ PDFs (no base64 memory spike or crash).
+
+--- 3A. Create `DocuraIntentPlugin.java` ---
+
+Create this file in the same folder as your `MainActivity.java`:
+  android/app/src/main/java/com/docura/app/DocuraIntentPlugin.java
+  (replace `com.docura.app` if you used a different package name!)
+
+--------------------------------------------------------------------------------
+package com.docura.app;
+
+import android.content.ContentResolver;
+import android.content.Context;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.OpenableColumns;
+import android.webkit.MimeTypeMap;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.UUID;
+
+@CapacitorPlugin(name = "DocuraIntent")
+public class DocuraIntentPlugin extends Plugin {
+    private static JSObject pendingFile = null;
+    private static DocuraIntentPlugin instance = null;
+
+    @Override
+    public void load() {
+        super.load();
+        instance = this;
+    }
+
+    public static void handleIncomingIntent(Context context, Intent intent) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        Uri uri = null;
+
+        if (Intent.ACTION_VIEW.equals(action)) {
+            uri = intent.getData();
+        } else if (Intent.ACTION_SEND.equals(action)) {
+            uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+        }
+
+        if (uri == null) return;
+
+        // Copy off the intent immediately while read permission is active
+        final Uri targetUri = uri;
+        final String fallbackMime = intent.getType();
+        new Thread(() -> {
+            JSObject payload = copyUriToCache(context, targetUri, fallbackMime);
+            if (payload == null) return;
+            if (instance != null && instance.hasListeners("fileOpened")) {
+                instance.notifyListeners("fileOpened", payload);
+            } else {
+                pendingFile = payload;
+            }
+        }).start();
+    }
+
+    private static JSObject copyUriToCache(Context context, Uri uri, String fallbackMime) {
+        try {
+            ContentResolver resolver = context.getContentResolver();
+            String mimeType = resolver.getType(uri);
+            if (mimeType == null || mimeType.isEmpty()) {
+                mimeType = (fallbackMime != null && !fallbackMime.isEmpty())
+                        ? fallbackMime
+                        : "application/octet-stream";
+            }
+
+            String displayName = resolveDisplayName(resolver, uri);
+            if (displayName == null || displayName.trim().isEmpty()) {
+                displayName = "document";
+            }
+
+            // Ensure filename has an extension so DOCURA detects the right viewer
+            if (!displayName.contains(".")) {
+                String ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType);
+                if (ext != null && !ext.isEmpty()) {
+                    displayName = displayName + "." + ext;
+                }
+            }
+
+            String safeName = displayName.replaceAll("[\\\\/:*?\"<>|]", "_");
+            File cacheDir = new File(context.getCacheDir(), "incoming_docs");
+            if (!cacheDir.exists()) {
+                cacheDir.mkdirs();
+            }
+
+            String uniquePrefix = UUID.randomUUID().toString();
+            int dot = safeName.lastIndexOf('.');
+            String extPart = dot >= 0 ? safeName.substring(dot) : "";
+            File outFile = new File(cacheDir, uniquePrefix + extPart);
+
+            long totalBytes = 0;
+            try (InputStream in = resolver.openInputStream(uri);
+                 OutputStream out = new FileOutputStream(outFile)) {
+                if (in == null) return null;
+                byte[] buf = new byte[16 * 1024];
+                int len;
+                while ((len = in.read(buf)) != -1) {
+                    out.write(buf, 0, len);
+                    totalBytes += len;
+                }
+                out.flush();
+            }
+
+            JSObject obj = new JSObject();
+            obj.put("path", outFile.getAbsolutePath());
+            obj.put("name", safeName);
+            obj.put("mimeType", mimeType);
+            obj.put("size", totalBytes);
+            return obj;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String resolveDisplayName(ContentResolver resolver, Uri uri) {
+        if ("content".equals(uri.getScheme())) {
+            try (Cursor cursor = resolver.query(
+                    uri,
+                    new String[]{OpenableColumns.DISPLAY_NAME},
+                    null,
+                    null,
+                    null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                    if (idx >= 0) {
+                        return cursor.getString(idx);
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+        String last = uri.getLastPathSegment();
+        if (last != null) {
+            int slash = last.lastIndexOf('/');
+            return slash >= 0 ? last.substring(slash + 1) : last;
+        }
+        return null;
+    }
+
+    @PluginMethod
+    public void consumePendingFile(PluginCall call) {
+        JSObject result = new JSObject();
+        if (pendingFile != null) {
+            result.put("file", pendingFile);
+            pendingFile = null;
+        }
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void deleteCachedFile(PluginCall call) {
+        String path = call.getString("path");
+        if (path != null && !path.isEmpty()) {
+            try {
+                File f = new File(path);
+                File allowedDir = new File(getContext().getCacheDir(), "incoming_docs");
+                if (f.getCanonicalPath().startsWith(allowedDir.getCanonicalPath())) {
+                    // Only allow deleting files inside our incoming_docs cache folder
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                }
+            } catch (Exception ignored) {}
+        }
+        call.resolve();
+    }
+}
+--------------------------------------------------------------------------------
+
+NOTE: On Android 13+ (API 33), `intent.getParcelableExtra(Intent.EXTRA_STREAM)`
+is deprecated (it still compiles and works). For cleaner API 33+ support you can
+swap that line for:
+  if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+      uri = intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class);
+  } else {
+      uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+  }
+
+
+--- 3B. Update `MainActivity.java` ---
+
+Open:
+  android/app/src/main/java/com/docura/app/MainActivity.java
+
+Replace its contents with:
+
+--------------------------------------------------------------------------------
+package com.docura.app;
+
+import android.content.Intent;
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(DocuraIntentPlugin.class);
+        super.onCreate(savedInstanceState);
+        DocuraIntentPlugin.handleIncomingIntent(this, getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        DocuraIntentPlugin.handleIncomingIntent(this, intent);
+    }
+}
+--------------------------------------------------------------------------------
+
+
+================================================================================
+STEP 4 — RECEIVE THE FILE INSIDE DOCURA (REACT / TYPESCRIPT)
+================================================================================
+
+--- 4A. Create helper: `src/utils/androidIntentBridge.ts` ---
+
+--------------------------------------------------------------------------------
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+
+export interface IncomingAndroidFile {
+  path: string;
+  name: string;
+  mimeType: string;
+  size: number;
+}
+
+interface DocuraIntentPluginInterface {
+  consumePendingFile(): Promise<{ file?: IncomingAndroidFile }>;
+  deleteCachedFile(options: { path: string }): Promise<void>;
+  addListener(
+    eventName: 'fileOpened',
+    listenerFunc: (file: IncomingAndroidFile) => void
+  ): Promise<PluginListenerHandle>;
+}
+
+const DocuraIntent = registerPlugin<DocuraIntentPluginInterface>('DocuraIntent');
+
+async function incomingToBrowserFile(info: IncomingAndroidFile): Promise<File> {
+  const url = Capacitor.convertFileSrc(info.path);
+  const res = await fetch(url);
+  const blob = await res.blob();
+  return new File([blob], info.name, {
+    type: info.mimeType || blob.type || 'application/octet-stream',
+    lastModified: Date.now(),
+  });
+}
+
+export function subscribeIncomingFiles(
+  onFile: (file: File) => void | Promise<void>
+): () => void {
+  if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
+    return () => {};
+  }
+
+  let disposed = false;
+  let listener: PluginListenerHandle | null = null;
+  let processing = false;
+
+  const processPayload = async (info: IncomingAndroidFile) => {
+    if (disposed || processing) return;
+    processing = true;
+    try {
+      const file = await incomingToBrowserFile(info);
+      await onFile(file);
+    } finally {
+      processing = false;
+      // Clean up temporary cached copy once DOCURA saved it to IndexedDB
+      DocuraIntent.deleteCachedFile({ path: info.path }).catch(() => {});
+    }
+  };
+
+  // 1) Handle cold start (app was closed when user tapped the PDF)
+  DocuraIntent.consumePendingFile()
+    .then((res) => {
+      if (res?.file) {
+        void processPayload(res.file);
+      }
+    })
+    .catch(() => {});
+
+  // 2) Handle warm start (app was already open in background)
+  DocuraIntent.addListener('fileOpened', (info) => {
+    void processPayload(info);
+  })
+    .then((handle) => {
+      if (disposed) {
+        void handle.remove();
+      } else {
+        listener = handle;
+      }
+    })
+    .catch(() => {});
+
+  return () => {
+    disposed = true;
+    if (listener) {
+      void listener.remove();
+    }
+  };
+}
+--------------------------------------------------------------------------------
+
+
+--- 4B. Wire it into `src/App.tsx` ---
+
+In `src/App.tsx`:
+
+1) Add import at the top:
+   import { subscribeIncomingFiles } from './utils/androidIntentBridge';
+
+2) Inside `export default function App()`, right after `handleImport` is defined,
+   add this effect (it reuses DOCURA's exact `store.importFiles([file])` and
+   `openDoc(id)` flow AND automatically skips the WelcomeScreen if a user taps
+   a PDF before completing onboarding, or holds it cleanly):
+
+--------------------------------------------------------------------------------
+  const handleIncomingRef = useRef<(file: File) => Promise<void>>(async () => {});
+  handleIncomingRef.current = async (file: File) => {
+    const imported = await store.importFiles([file]);
+    if (imported.length > 0) {
+      // If user hasn't finished WelcomeScreen yet, keep the file imported
+      // and open it right away by closing the welcome overlay.
+      if (showWelcome) {
+        store.updateSettings({ onboarded: true });
+        setShowWelcome(false);
+      }
+      openDoc(imported[0].id);
+      showToast(`Opened ${imported[0].name}`);
+    }
+  };
+
+  useEffect(() => {
+    return subscribeIncomingFiles((file) => handleIncomingRef.current(file));
+  }, []);
+--------------------------------------------------------------------------------
+
+NOTE:
+- Because `handleIncomingRef` always points to the latest closure, the
+  `useEffect` only subscribes once on app startup (`[]`) and never misses
+  an incoming file or re-attaches listeners on re-renders.
+- DOCURA saves the file's real bytes into IndexedDB automatically via
+  `store.importFiles([file])`, so even after reopening the app later without
+  the original file, it's still inside DOCURA's library.
+
+
+================================================================================
+STEP 5 — OPTIONAL: HANDLE DUPLICATE FILE TAPS & LARGE FILES
+================================================================================
+
+- Right now, tapping the same PDF from File Explorer twice will import a second
+  copy (which DOCURA's built-in "Duplicate File Finder" tool can detect via
+  SHA-256 checksum).
+- If you want to open the existing copy instead of duplicating, you can check
+  `state.docs.find((d) => !d.trashed && d.name === file.name && d.sizeBytes === file.size)`
+  inside `handleIncomingRef` before calling `store.importFiles([file])`.
+- Also, remember Android's `file` cache copy is deleted right after IndexedDB
+  saves it, so temporary storage never piles up.
+
+
+================================================================================
+STEP 6 — BONUS TIP FOR SAVING/EXPORTING BACK TO ANDROID DOWNLOADS
+================================================================================
+
+In the web app, exporting uses standard `<a download>` links (with a 60s
+object URL lifetime). On some Android WebViews, `<a download>` doesn't always
+show a Downloads notification. After Capacitor is installed, for the most
+reliable "Save / Export / Share" experience you can also install:
+
+  npm install @capacitor/filesystem @capacitor/share
+  npx cap sync android
+
+And use `Filesystem.writeFile(...)` + `Share.share(...)` in your export helper
+(`src/utils/documentEngine.ts` -> `triggerDownload`) on native Android.
+
+
+================================================================================
+STEP 7 — REBUILD & TEST ON A REAL ANDROID PHONE
+================================================================================
+
+1) Rebuild and sync:
+     npm run build
+     npx cap sync android
+     npx cap open android
+
+2) In Android Studio, build & install the APK on your phone.
+
+3) Test checklist:
+   [ ] Close DOCURA completely (swipe away from Recents).
+   [ ] Open phone File Explorer (Files by Google, Samsung My Files, etc.).
+   [ ] Tap a `.pdf` file -> choose "Open with" -> DOCURA should appear!
+   [ ] Tap DOCURA -> it launches straight into the PDF Reader (cold start).
+   [ ] Press Home, tap a `.docx` or `.xlsx` or `.epub` -> DOCURA opens the new
+       file in the existing window (warm start / `onNewIntent`).
+   [ ] Test a file from WhatsApp / Gmail / Downloads (tests `content://` URIs
+       with temporary permissions).
+   [ ] Test a file whose name has spaces or Unicode characters (e.g.
+       `My Report (2026).pdf`).
+   [ ] Press Android Back button inside the reader -> returns to Home cleanly.
+
+4) Quick ADB test command (optional, from computer terminal):
+     adb shell am start -a android.intent.action.VIEW \
+       -d "file:///sdcard/Download/test.pdf" \
+       -t "application/pdf" \
+       com.docura.app
+
+5) Troubleshooting:
+   - DOCURA not showing in "Open with":
+     * Confirm `android:exported="true"` is on `<activity android:name=".MainActivity">`.
+     * Confirm `android:scheme="content"` AND `android:scheme="file"` are present.
+     * Uninstall old APK first, reinstall fresh APK, and check Android Settings
+       -> Apps -> DOCURA -> "Open by default".
+   - App opens, but stays on Home screen without loading the PDF:
+     * Check Logcat in Android Studio filtered by `DocuraIntent`.
+     * Confirm `registerPlugin(DocuraIntentPlugin.class);` is called BEFORE
+       `super.onCreate(savedInstanceState);` in `MainActivity.java`.
+     * Confirm the package name at the top of `DocuraIntentPlugin.java` matches
+       your `MainActivity.java`.
+   - File opens as generic "FILE" instead of PDF/DOCX:
+     * Make sure `resolveDisplayName` returned a filename with the extension
+       (e.g. `test.pdf`), because DOCURA classifies files by extension.
+
+================================================================================
+END OF GUIDE
+================================================================================
