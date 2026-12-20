@@ -11,6 +11,7 @@ import {
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { getFileBlob } from './storage/fileBlobs';
 import { useDocuraStore } from './store/useDocuraStore';
+import { subscribeIncomingFiles } from './utils/androidIntentBridge';
 import type { BrowseFilter, DocItem, NavRoute } from './types';
 import { BrowseView } from './views/BrowseView';
 import { EditorView } from './views/EditorView';
@@ -61,13 +62,21 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(() => !state.settings.onboarded);
+  const [showWelcome, setShowWelcome] = useState(
+    () => !state.settings.onboarded
+  );
 
   const [menuDoc, setMenuDoc] = useState<DocItem | null>(null);
-  const [renameDocTarget, setRenameDocTarget] = useState<DocItem | null>(null);
+  const [renameDocTarget, setRenameDocTarget] =
+    useState<DocItem | null>(null);
   const [detailsDoc, setDetailsDoc] = useState<DocItem | null>(null);
   const [moveDocTarget, setMoveDocTarget] = useState<DocItem | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  // Android Open With integration.
+  const incomingFilesRef = useRef<File[]>([]);
+  const incomingProcessingRef = useRef(false);
+  const incomingHandlerRef = useRef<(file: File) => void>(() => {});
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -81,34 +90,55 @@ export default function App() {
 
   const routeRef = useRef(route);
   const previousRouteRef = useRef(previousRoute);
+
   routeRef.current = route;
   previousRouteRef.current = previousRoute;
 
-  const pushHistory = useCallback((next: NavRoute, docId?: string | null) => {
-    try {
-      window.history.pushState({ route: next, docId: docId ?? null }, '');
-    } catch {
-      // Ignore WebView history restrictions
-    }
-  }, []);
+  const pushHistory = useCallback(
+    (next: NavRoute, docId?: string | null) => {
+      try {
+        window.history.pushState(
+          { route: next, docId: docId ?? null },
+          ''
+        );
+      } catch {
+        // Ignore WebView history restrictions.
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     try {
       if (!window.history.state?.route) {
-        window.history.replaceState({ route: 'home', docId: null }, '');
+        window.history.replaceState(
+          { route: 'home', docId: null },
+          ''
+        );
       }
     } catch {
-      // Ignore
+      // Ignore.
     }
+
     const onPopState = (e: PopStateEvent) => {
-      const target = e.state as { route?: NavRoute; docId?: string | null } | null;
+      const target = e.state as {
+        route?: NavRoute;
+        docId?: string | null;
+      } | null;
+
       if (target?.route) {
         const current = routeRef.current;
+
         if (current === 'reader' || current === 'editor') {
           setNavDirection('left');
         }
-        if (target.docId) setActiveDocId(target.docId);
+
+        if (target.docId) {
+          setActiveDocId(target.docId);
+        }
+
         setRoute(target.route);
+
         if (target.route !== 'reader' && target.route !== 'editor') {
           setPreviousRoute(target.route);
         }
@@ -123,8 +153,12 @@ export default function App() {
         setPreviousRoute('home');
       }
     };
+
     window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+    };
   }, []);
 
   const navigate = useCallback(
@@ -135,15 +169,29 @@ export default function App() {
         } else {
           const fromIdx = ROUTE_ORDER[route] ?? 0;
           const toIdx = ROUTE_ORDER[next] ?? 0;
-          setNavDirection(toIdx > fromIdx ? 'right' : toIdx < fromIdx ? 'left' : 'up');
+
+          setNavDirection(
+            toIdx > fromIdx
+              ? 'right'
+              : toIdx < fromIdx
+              ? 'left'
+              : 'up'
+          );
         }
+
         pushHistory(next, null);
       }
+
       if (next !== 'reader' && next !== 'editor') {
         setPreviousRoute(next);
       }
+
       setRoute(next);
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'instant' as ScrollBehavior,
+      });
     },
     [route, pushHistory]
   );
@@ -153,14 +201,21 @@ export default function App() {
       if (route !== 'reader' && route !== 'editor') {
         setPreviousRoute(route);
       }
+
       store.recordOpened(docId);
+
       if (page !== undefined) {
         store.updateDocProgress(docId, page);
       }
+
       setActiveDocId(docId);
       setRoute('reader');
       pushHistory('reader', docId);
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'instant' as ScrollBehavior,
+      });
     },
     [route, store, pushHistory]
   );
@@ -183,29 +238,43 @@ export default function App() {
   const handleShareDoc = useCallback(
     async (doc: DocItem) => {
       const shareText = `${doc.name} (${doc.ext} · ${doc.sizeLabel})`;
+
       try {
         if (navigator.share) {
           if (doc.hasBlob && navigator.canShare) {
             const bytes = await getFileBlob(doc.id);
+
             if (bytes) {
               const file = new File([bytes], doc.name, {
                 type: doc.mimeType || 'application/octet-stream',
               });
+
               if (navigator.canShare({ files: [file] })) {
-                await navigator.share({ title: doc.name, files: [file] });
+                await navigator.share({
+                  title: doc.name,
+                  files: [file],
+                });
                 return;
               }
             }
           }
-          await navigator.share({ title: doc.name, text: shareText });
+
+          await navigator.share({
+            title: doc.name,
+            text: shareText,
+          });
           return;
         }
       } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') return;
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
       }
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareText).catch(() => {});
       }
+
       showToast(`Copied details for ${doc.name}`);
     },
     [showToast]
@@ -214,17 +283,23 @@ export default function App() {
   const handleShareMultiple = useCallback(
     async (docIds: string[]) => {
       const selected = state.docs.filter((d) => docIds.includes(d.id));
+
       if (selected.length === 0) return;
+
       const summary = selected
         .map((d) => `${d.name} (${d.ext} · ${d.sizeLabel})`)
         .join('\n');
+
       try {
         if (navigator.share) {
           if (navigator.canShare) {
             const files: File[] = [];
+
             for (const d of selected) {
               if (!d.hasBlob) continue;
+
               const bytes = await getFileBlob(d.id);
+
               if (bytes) {
                 files.push(
                   new File([bytes], d.name, {
@@ -233,6 +308,7 @@ export default function App() {
                 );
               }
             }
+
             if (files.length > 0 && navigator.canShare({ files })) {
               await navigator.share({
                 title: `${files.length} DOCURA files`,
@@ -241,6 +317,7 @@ export default function App() {
               return;
             }
           }
+
           await navigator.share({
             title: `${selected.length} DOCURA files`,
             text: summary,
@@ -248,13 +325,19 @@ export default function App() {
           return;
         }
       } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') return;
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
       }
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(summary).catch(() => {});
       }
+
       showToast(
-        `Copied details for ${selected.length} ${selected.length === 1 ? 'file' : 'files'}`
+        `Copied details for ${selected.length} ${
+          selected.length === 1 ? 'file' : 'files'
+        }`
       );
     },
     [state.docs, showToast]
@@ -263,23 +346,87 @@ export default function App() {
   const handleImport = useCallback(
     async (files: FileList) => {
       const imported = await store.importFiles(files);
+
       if (imported.length === 1) {
         openDoc(imported[0].id);
         showToast(`Opened ${imported[0].name}`);
       } else if (imported.length > 1) {
         openDoc(imported[0].id);
-        showToast(`Imported ${imported.length} files · opened ${imported[0].name}`);
+        showToast(
+          `Imported ${imported.length} files · opened ${imported[0].name}`
+        );
       }
     },
     [store, openDoc, showToast]
   );
 
+  // Convert incoming Android files into the FileList expected by the store.
+  // Wait until onboarding is complete before opening the document.
+  incomingHandlerRef.current = (file: File) => {
+    incomingFilesRef.current.push(file);
+
+    if (showWelcome || incomingProcessingRef.current) {
+      return;
+    }
+
+    incomingProcessingRef.current = true;
+
+    void (async () => {
+      try {
+        while (incomingFilesRef.current.length > 0) {
+          const incoming = incomingFilesRef.current.shift();
+
+          if (!incoming) continue;
+
+          try {
+            const transfer = new DataTransfer();
+            transfer.items.add(incoming);
+
+            await handleImport(transfer.files);
+          } catch (error) {
+            console.error('[DOCURA] Open With failed:', error);
+            showToast('Unable to open this file');
+          }
+        }
+      } finally {
+        incomingProcessingRef.current = false;
+      }
+    })();
+  };
+
+  // Subscribe only once, without re-registering on every store update.
+  useEffect(() => {
+    const unsubscribe = subscribeIncomingFiles((file) => {
+      incomingHandlerRef.current(file);
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  // Process files received while the welcome screen was open.
+  useEffect(() => {
+    if (showWelcome || incomingProcessingRef.current) return;
+
+    const pending = incomingFilesRef.current.shift();
+
+    if (pending) {
+      incomingHandlerRef.current(pending);
+    }
+  }, [showWelcome]);
+
   const activeDocs = state.docs.filter((d) => !d.trashed);
+
   const activeDoc = activeDocId
-    ? state.docs.find((d) => d.id === activeDocId && !d.trashed) || activeDocs[0]
+    ? state.docs.find((d) => d.id === activeDocId && !d.trashed) ||
+      activeDocs[0]
     : activeDocs[0];
 
-  const activeAnnotationKey = activeDoc ? `${activeDoc.id}:${activeDoc.currentPage}` : '';
+  const activeAnnotationKey = activeDoc
+    ? `${activeDoc.id}:${activeDoc.currentPage}`
+    : '';
+
   const activeAnnotations = activeAnnotationKey
     ? state.annotations[activeAnnotationKey] || []
     : [];
@@ -287,6 +434,7 @@ export default function App() {
   const totalBytes = state.docs
     .filter((d) => !d.trashed)
     .reduce((sum, d) => sum + d.sizeBytes, 0);
+
   const trashCount = state.docs.filter((d) => d.trashed).length;
 
   const detailsAnnotationCount = detailsDoc
@@ -306,6 +454,7 @@ export default function App() {
             userAvatarUrl,
             onboarded: true,
           });
+
           setShowWelcome(false);
           showToast(`Welcome, ${userName.split(' ')[0]}!`);
         }}
@@ -323,7 +472,10 @@ export default function App() {
   return (
     <>
       {route === 'reader' && activeDoc ? (
-        <div key={`reader-${activeDoc.id}`} className="animate-reader-open min-h-screen">
+        <div
+          key={`reader-${activeDoc.id}`}
+          className="animate-reader-open min-h-screen"
+        >
           <ReaderView
             doc={activeDoc}
             allDocs={state.docs.filter((d) => !d.trashed)}
@@ -346,7 +498,10 @@ export default function App() {
           />
         </div>
       ) : route === 'editor' && activeDoc ? (
-        <div key={`editor-${activeDoc.id}`} className="animate-editor-open min-h-screen">
+        <div
+          key={`editor-${activeDoc.id}`}
+          className="animate-editor-open min-h-screen"
+        >
           <EditorView
             doc={activeDoc}
             annotations={activeAnnotations}
@@ -354,10 +509,16 @@ export default function App() {
             palmRejection={state.settings.palmRejection}
             autoSaveAnnotations={state.settings.autoSaveAnnotations}
             onTogglePalmRejection={() =>
-              store.updateSettings({ palmRejection: !state.settings.palmRejection })
+              store.updateSettings({
+                palmRejection: !state.settings.palmRejection,
+              })
             }
             onSaveAnnotations={(items) =>
-              store.setPageAnnotations(activeDoc.id, activeDoc.currentPage, items)
+              store.setPageAnnotations(
+                activeDoc.id,
+                activeDoc.currentPage,
+                items
+              )
             }
             onSaveEditedText={(text) =>
               store.updateDocFields(activeDoc.id, { editedText: text })
@@ -382,170 +543,178 @@ export default function App() {
           onImportFiles={handleImport}
         >
           <div key={route} className={pageAnimClass}>
-          {route === 'home' && (
-            <HomeView
-              docs={state.docs}
-              userName={state.settings.userName}
-              bookmarksCount={state.bookmarks.length}
-              collectionsCount={state.collections.length}
-              onOpenDoc={(id) => openDoc(id)}
-              onOpenMenu={(d) => setMenuDoc(d)}
-              onNavigate={navigate}
-              onBrowseFilter={handleBrowseFilter}
-              onImportFiles={handleImport}
-            />
-          )}
+            {route === 'home' && (
+              <HomeView
+                docs={state.docs}
+                userName={state.settings.userName}
+                bookmarksCount={state.bookmarks.length}
+                collectionsCount={state.collections.length}
+                onOpenDoc={(id) => openDoc(id)}
+                onOpenMenu={(d) => setMenuDoc(d)}
+                onNavigate={navigate}
+                onBrowseFilter={handleBrowseFilter}
+                onImportFiles={handleImport}
+              />
+            )}
 
-          {route === 'browse' && (
-            <BrowseView
-              docs={state.docs}
-              folders={state.folders}
-              filter={browseFilter}
-              compactLists={state.settings.compactLists}
-              onChangeFilter={setBrowseFilter}
-              onOpenDoc={(id) => openDoc(id)}
-              onOpenMenu={(d) => setMenuDoc(d)}
-              onCreateFolder={(name) => {
-                store.createFolder(name);
-                showToast(`Created folder “${name}”`);
-              }}
-              onRenameFolder={(folderId, name) => {
-                store.renameFolder(folderId, name);
-                showToast(`Renamed folder to “${name}”`);
-              }}
-              onDeleteFolder={(folderId) => {
-                store.deleteFolder(folderId);
-                showToast('Folder removed · files kept in library');
-              }}
-              onMoveDocsToFolder={(ids, folderId) => {
-                store.moveDocsToFolder(ids, folderId);
-                showToast(`Moved ${ids.length} ${ids.length === 1 ? 'file' : 'files'}`);
-              }}
-              onMoveToTrash={(ids) => {
-                store.moveToTrash(ids);
-                showToast(`Moved ${ids.length} ${ids.length === 1 ? 'file' : 'files'} to Trash`);
-              }}
-              onShareMultiple={handleShareMultiple}
-            />
-          )}
+            {route === 'browse' && (
+              <BrowseView
+                docs={state.docs}
+                folders={state.folders}
+                filter={browseFilter}
+                compactLists={state.settings.compactLists}
+                onChangeFilter={setBrowseFilter}
+                onOpenDoc={(id) => openDoc(id)}
+                onOpenMenu={(d) => setMenuDoc(d)}
+                onCreateFolder={(name) => {
+                  store.createFolder(name);
+                  showToast(`Created folder “${name}”`);
+                }}
+                onRenameFolder={(folderId, name) => {
+                  store.renameFolder(folderId, name);
+                  showToast(`Renamed folder to “${name}”`);
+                }}
+                onDeleteFolder={(folderId) => {
+                  store.deleteFolder(folderId);
+                  showToast('Folder removed · files kept in library');
+                }}
+                onMoveDocsToFolder={(ids, folderId) => {
+                  store.moveDocsToFolder(ids, folderId);
+                  showToast(
+                    `Moved ${ids.length} ${
+                      ids.length === 1 ? 'file' : 'files'
+                    }`
+                  );
+                }}
+                onMoveToTrash={(ids) => {
+                  store.moveToTrash(ids);
+                  showToast(
+                    `Moved ${ids.length} ${
+                      ids.length === 1 ? 'file' : 'files'
+                    } to Trash`
+                  );
+                }}
+                onShareMultiple={handleShareMultiple}
+              />
+            )}
 
-          {route === 'favorites' && (
-            <FavoritesView
-              docs={state.docs}
-              compactLists={state.settings.compactLists}
-              onOpenDoc={(id) => openDoc(id)}
-              onOpenMenu={(d) => setMenuDoc(d)}
-              onToggleFavorite={(id) => {
-                store.toggleFavorite(id);
-                showToast('Updated Favorites');
-              }}
-            />
-          )}
+            {route === 'favorites' && (
+              <FavoritesView
+                docs={state.docs}
+                compactLists={state.settings.compactLists}
+                onOpenDoc={(id) => openDoc(id)}
+                onOpenMenu={(d) => setMenuDoc(d)}
+                onToggleFavorite={(id) => {
+                  store.toggleFavorite(id);
+                  showToast('Updated Favorites');
+                }}
+              />
+            )}
 
-          {route === 'recent' && (
-            <RecentView
-              docs={state.docs}
-              recentHistoryIds={state.recentHistoryIds}
-              compactLists={state.settings.compactLists}
-              onOpenDoc={(id) => openDoc(id)}
-              onOpenMenu={(d) => setMenuDoc(d)}
-              onClearHistory={() => {
-                store.clearHistory();
-                showToast('Reading history cleared');
-              }}
-            />
-          )}
+            {route === 'recent' && (
+              <RecentView
+                docs={state.docs}
+                recentHistoryIds={state.recentHistoryIds}
+                compactLists={state.settings.compactLists}
+                onOpenDoc={(id) => openDoc(id)}
+                onOpenMenu={(d) => setMenuDoc(d)}
+                onClearHistory={() => {
+                  store.clearHistory();
+                  showToast('Reading history cleared');
+                }}
+              />
+            )}
 
-          {route === 'tools' && (
-            <ToolsView
-              docs={state.docs}
-              allAnnotations={state.annotations}
-              onAddDoc={store.addGeneratedDoc}
-              onUpdateDoc={store.updateDocFields}
-              onMoveToTrash={(ids) => store.moveToTrash(ids)}
-              onEmptyTrash={() => store.emptyTrash()}
-              onOpenDoc={(id) => openDoc(id)}
-              onToast={showToast}
-            />
-          )}
+            {route === 'tools' && (
+              <ToolsView
+                docs={state.docs}
+                allAnnotations={state.annotations}
+                onAddDoc={store.addGeneratedDoc}
+                onUpdateDoc={store.updateDocFields}
+                onMoveToTrash={(ids) => store.moveToTrash(ids)}
+                onEmptyTrash={() => store.emptyTrash()}
+                onOpenDoc={(id) => openDoc(id)}
+                onToast={showToast}
+              />
+            )}
 
-          {route === 'bookmarks' && (
-            <BookmarksView
-              bookmarks={state.bookmarks}
-              docs={state.docs}
-              onOpenDocAtPage={(id, page) => openDoc(id, page)}
-              onRemoveBookmark={(docId, page, label) => {
-                store.toggleBookmark(docId, page, label);
-                showToast('Bookmark removed');
-              }}
-            />
-          )}
+            {route === 'bookmarks' && (
+              <BookmarksView
+                bookmarks={state.bookmarks}
+                docs={state.docs}
+                onOpenDocAtPage={(id, page) => openDoc(id, page)}
+                onRemoveBookmark={(docId, page, label) => {
+                  store.toggleBookmark(docId, page, label);
+                  showToast('Bookmark removed');
+                }}
+              />
+            )}
 
-          {route === 'collections' && (
-            <CollectionsView
-              collections={state.collections}
-              docs={state.docs}
-              onOpenDoc={(id) => openDoc(id)}
-              onCreateCollection={(name, desc, ids) => {
-                store.createCollection(name, desc, ids);
-                showToast(`Created collection “${name}”`);
-              }}
-              onUpdateCollection={(colId, patch) => {
-                store.updateCollection(colId, patch);
-                showToast('Collection updated');
-              }}
-              onDeleteCollection={(colId) => {
-                store.deleteCollection(colId);
-                showToast('Collection deleted');
-              }}
-              onToggleDocInCollection={(colId, docId) => {
-                store.toggleDocInCollection(colId, docId);
-              }}
-            />
-          )}
+            {route === 'collections' && (
+              <CollectionsView
+                collections={state.collections}
+                docs={state.docs}
+                onOpenDoc={(id) => openDoc(id)}
+                onCreateCollection={(name, desc, ids) => {
+                  store.createCollection(name, desc, ids);
+                  showToast(`Created collection “${name}”`);
+                }}
+                onUpdateCollection={(colId, patch) => {
+                  store.updateCollection(colId, patch);
+                  showToast('Collection updated');
+                }}
+                onDeleteCollection={(colId) => {
+                  store.deleteCollection(colId);
+                  showToast('Collection deleted');
+                }}
+                onToggleDocInCollection={(colId, docId) => {
+                  store.toggleDocInCollection(colId, docId);
+                }}
+              />
+            )}
 
-          {route === 'downloads' && (
-            <DownloadsView
-              docs={state.docs}
-              onOpenDoc={(id) => openDoc(id)}
-              onOpenMenu={(d) => setMenuDoc(d)}
-              onToast={showToast}
-            />
-          )}
+            {route === 'downloads' && (
+              <DownloadsView
+                docs={state.docs}
+                onOpenDoc={(id) => openDoc(id)}
+                onOpenMenu={(d) => setMenuDoc(d)}
+                onToast={showToast}
+              />
+            )}
 
-          {route === 'trash' && (
-            <TrashView
-              docs={state.docs}
-              onRestore={(id) => {
-                store.restoreFromTrash(id);
-                showToast('File restored');
-              }}
-              onDeletePermanent={(id) => {
-                store.deletePermanently(id);
-                showToast('File deleted permanently');
-              }}
-              onEmptyTrash={() => {
-                store.emptyTrash();
-                showToast('Trash emptied');
-              }}
-            />
-          )}
+            {route === 'trash' && (
+              <TrashView
+                docs={state.docs}
+                onRestore={(id) => {
+                  store.restoreFromTrash(id);
+                  showToast('File restored');
+                }}
+                onDeletePermanent={(id) => {
+                  store.deletePermanently(id);
+                  showToast('File deleted permanently');
+                }}
+                onEmptyTrash={() => {
+                  store.emptyTrash();
+                  showToast('Trash emptied');
+                }}
+              />
+            )}
 
-          {route === 'settings' && (
-            <SettingsView
-              settings={state.settings}
-              onUpdate={store.updateSettings}
-              onOpenWelcome={() => setShowWelcome(true)}
-              onResetVault={() => {
-                store.resetVault();
-                setShowWelcome(true);
-                showToast('All local data cleared');
-              }}
-            />
-          )}
+            {route === 'settings' && (
+              <SettingsView
+                settings={state.settings}
+                onUpdate={store.updateSettings}
+                onOpenWelcome={() => setShowWelcome(true)}
+                onResetVault={() => {
+                  store.resetVault();
+                  setShowWelcome(true);
+                  showToast('All local data cleared');
+                }}
+              />
+            )}
 
-          {route === 'help' && <HelpView />}
-          {route === 'about' && <AboutView />}
+            {route === 'help' && <HelpView />}
+            {route === 'about' && <AboutView />}
           </div>
         </AppShell>
       )}
@@ -558,7 +727,11 @@ export default function App() {
         onToggleFavorite={(id) => {
           const target = state.docs.find((d) => d.id === id);
           store.toggleFavorite(id);
-          showToast(target?.favorite ? 'Removed from Favorites' : 'Added to Favorites');
+          showToast(
+            target?.favorite
+              ? 'Removed from Favorites'
+              : 'Added to Favorites'
+          );
         }}
         onStartRename={(d) => setRenameDocTarget(d)}
         onShare={handleShareDoc}
@@ -585,10 +758,15 @@ export default function App() {
         docLabel={moveDocTarget?.name || ''}
         onMove={(folderId) => {
           if (!moveDocTarget) return;
+
           store.moveDocsToFolder([moveDocTarget.id], folderId);
+
           showToast(
             folderId
-              ? `Moved to ${state.folders.find((f) => f.id === folderId)?.name || 'folder'}`
+              ? `Moved to ${
+                  state.folders.find((f) => f.id === folderId)?.name ||
+                  'folder'
+                }`
               : 'Moved to root library'
           );
         }}
