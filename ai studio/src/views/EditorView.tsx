@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from 'react';
 import type {
   AnnotationTool,
@@ -158,7 +159,6 @@ export function EditorView({
     if (e.pointerType === 'pen') {
       stylusSeenRef.current = true;
     } else if (palmRejection && e.pointerType === 'touch') {
-      // Smart palm rejection: ignore broad wrist touches and ignore touch after a stylus is active
       const isWidePalm = (e.width || 0) > 24 || (e.height || 0) > 24;
       if (stylusSeenRef.current || isWidePalm) return;
     }
@@ -260,12 +260,16 @@ export function EditorView({
   };
 
   const handleSaveAndExport = async () => {
+    if (exporting) return;
+
     setExporting(true);
     try {
       onSaveAnnotations(items);
       setHasUnsaved(false);
+
       const updatedDoc: DocItem =
         mode === 'text' ? { ...doc, editedText: textDraft } : doc;
+
       if (mode === 'text') {
         onSaveEditedText(textDraft);
       }
@@ -274,22 +278,42 @@ export function EditorView({
         ...allAnnotations,
         [`${doc.id}:${doc.currentPage}`]: items,
       };
+
       const base = doc.name.replace(/\.[^.]+$/, '');
 
       if (mode === 'text' && ['TXT', 'MD', 'CSV', 'JSON', 'HTML', 'XML', 'LOG'].includes(doc.ext)) {
-        triggerDownload(textDraft, `${base}_edited.${doc.ext.toLowerCase()}`, 'text/plain;charset=utf-8');
-        onToast(`Saved ${base}_edited.${doc.ext.toLowerCase()} to Downloads`);
+        const filename = `${base}_edited.${doc.ext.toLowerCase()}`;
+
+        await triggerDownload(
+          textDraft,
+          filename,
+          'text/plain;charset=utf-8'
+        );
+
+        onToast(`Saved ${filename} to Downloads`);
       } else if (doc.category === 'images' && blobBytes) {
         const png = await exportAnnotatedImagePng(blobBytes, doc.mimeType, items);
-        triggerDownload(png, `${base}_annotated.png`, 'image/png');
-        onToast(`Saved ${base}_annotated.png to Downloads`);
+        const filename = `${base}_annotated.png`;
+
+        await triggerDownload(png, filename, 'image/png');
+
+        onToast(`Saved ${filename} to Downloads`);
       } else {
         const pdfBytes = await buildExportedAnnotatedPdf(updatedDoc, mergedMap, blobBytes);
-        triggerDownload(pdfBytes, `${base}_edited.pdf`, 'application/pdf');
-        onToast(`Saved ${base}_edited.pdf to Downloads`);
+        const filename = `${base}_edited.pdf`;
+
+        await triggerDownload(pdfBytes, filename, 'application/pdf');
+
+        onToast(`Saved ${filename} to Downloads`);
       }
-    } catch {
-      onToast('Could not export file');
+    } catch (error) {
+      console.error('[DOCURA EDITOR EXPORT ERROR]', error);
+
+      onToast(
+        error instanceof Error
+          ? error.message
+          : 'Could not export file'
+      );
     } finally {
       setExporting(false);
     }
@@ -360,7 +384,6 @@ export function EditorView({
 
   return (
     <div className="min-h-screen w-full bg-light-background flex flex-col relative pb-40">
-      {/* Edit Mode Top Bar */}
       <header className="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant px-gutter-sm lg:px-6 safe-reader-bar flex items-center justify-between gap-gutter-xs">
         <div className="flex items-center gap-gutter-sm min-w-0">
           <button
@@ -385,7 +408,7 @@ export function EditorView({
             aria-label="Export edited file to Downloads"
             className="inline-flex items-center gap-1 h-9 px-3 rounded-full border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container font-label text-label-md shrink-0 disabled:opacity-50"
           >
-            <Icon name="download" size={18} className="text-light-primary" />
+            <Icon name="download" size={18} />
             <span className="hidden sm:inline">{exporting ? 'Exporting...' : 'Save to Downloads'}</span>
           </button>
 
@@ -482,7 +505,6 @@ export function EditorView({
         </div>
       </header>
 
-      {/* Main Canvas Area */}
       <main className="flex-1 p-gutter-md lg:p-8 flex justify-center">
         {mode === 'text' ? (
           <div className="w-full max-w-[780px] bg-light-surface rounded-lg border border-light-outline-variant p-gutter-lg shadow-[0_2px_12px_rgba(23,25,31,0.05)] flex flex-col gap-3">
@@ -536,7 +558,6 @@ export function EditorView({
               </div>
             )}
 
-            {/* Live SVG Overlay */}
             <svg
               ref={svgRef}
               viewBox={`0 0 ${SVG_W} ${SVG_H}`}
@@ -574,7 +595,6 @@ export function EditorView({
         )}
       </main>
 
-      {/* Bottom Annotation & Shape Studio Dock */}
       {mode === 'annotate' && (
         <section
           aria-label="Annotation tools"

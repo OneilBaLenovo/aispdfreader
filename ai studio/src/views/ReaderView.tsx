@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { BookmarkItem, DocItem, VectorAnnotation } from '../types';
 import { getFileBlob } from '../storage/fileBlobs';
@@ -24,33 +25,9 @@ import {
 } from '../components/RealDocumentCanvas';
 
 const TEXT_CODE_EXTS = new Set([
-  'TXT',
-  'MD',
-  'MARKDOWN',
-  'JSON',
-  'HTML',
-  'HTM',
-  'XML',
-  'LOG',
-  'JS',
-  'TS',
-  'TSX',
-  'JSX',
-  'CSS',
-  'PY',
-  'JAVA',
-  'C',
-  'CPP',
-  'H',
-  'GO',
-  'RS',
-  'YML',
-  'YAML',
-  'INI',
-  'SQL',
-  'SH',
-  'ENV',
-  'CSV',
+  'TXT', 'MD', 'MARKDOWN', 'JSON', 'HTML', 'HTM', 'XML', 'LOG',
+  'JS', 'TS', 'TSX', 'JSX', 'CSS', 'PY', 'JAVA', 'C', 'CPP', 'H',
+  'GO', 'RS', 'YML', 'YAML', 'INI', 'SQL', 'SH', 'ENV', 'CSV',
 ]);
 
 export function ReaderView({
@@ -126,11 +103,13 @@ export function ReaderView({
     let cancelled = false;
     setBlobLoaded(false);
     setBlobBytes(null);
+
     getFileBlob(doc.id)
       .then((buf) => {
         if (cancelled) return;
         setBlobBytes(buf);
         setBlobLoaded(true);
+
         if (buf && (doc.category === 'excel' || doc.ext === 'CSV')) {
           try {
             setFormulas(extractSpreadsheetFormulas(buf));
@@ -145,6 +124,7 @@ export function ReaderView({
           setBlobLoaded(true);
         }
       });
+
     return () => {
       cancelled = true;
     };
@@ -177,6 +157,7 @@ export function ReaderView({
   const isAudio = doc.category === 'audio';
   const isVideo = doc.category === 'video';
   const isZip = doc.ext === 'ZIP' || doc.category === 'archives';
+
   const isTextOrCode =
     !isPdf &&
     !isWord &&
@@ -204,9 +185,11 @@ export function ReaderView({
         footerNote: 'Edited locally — tap Export to save',
       };
     }
+
     if (doc.pages && doc.pages.length > 0) {
       return doc.pages[(doc.currentPage - 1) % doc.pages.length];
     }
+
     return {
       sectionLabel: doc.ext,
       heading: doc.displayTitle,
@@ -220,46 +203,43 @@ export function ReaderView({
   // Subtle format-specific subtitle in header
   const subtitle = useMemo(() => {
     if (isPdf) return `PDF · Page ${doc.currentPage} of ${liveTotalPages}`;
+
     if (isWord) {
       const wc = wordCount !== null ? ` · ${wordCount.toLocaleString()} words` : '';
       return `Word ${doc.ext}${wc}`;
     }
+
     if (isSpreadsheet) {
       const sheetCount = doc.spreadsheet?.sheets.length || 1;
       return `${doc.ext} · Sheet ${activeSheetIdx + 1} of ${sheetCount}`;
     }
+
     if (isPresentation) return `Presentation · Slide ${activeSlideIdx + 1} of ${liveTotalPages}`;
     if (isEpub) return `E-Book · Chapter ${activeChapterIdx + 1} of ${liveTotalPages}`;
     if (isImage) return `Image · ${doc.ext} · ${doc.sizeLabel}`;
     if (isAudio) return `Audio · ${doc.ext} · ${doc.sizeLabel}`;
     if (isVideo) return `Video · ${doc.ext} · ${doc.sizeLabel}`;
     if (isZip) return `Archive · ${doc.sizeLabel}`;
+
     return `${doc.ext} · ${doc.sizeLabel}`;
   }, [
-    isPdf,
-    isWord,
-    isSpreadsheet,
-    isPresentation,
-    isEpub,
-    isImage,
-    isAudio,
-    isVideo,
-    isZip,
-    doc.currentPage,
-    doc.ext,
-    doc.sizeLabel,
-    doc.spreadsheet,
-    liveTotalPages,
-    wordCount,
-    activeSheetIdx,
-    activeSlideIdx,
+    isPdf, isWord, isSpreadsheet, isPresentation, isEpub,
+    isImage, isAudio, isVideo, isZip,
+    doc.currentPage, doc.ext, doc.sizeLabel, doc.spreadsheet,
+    liveTotalPages, wordCount, activeSheetIdx, activeSlideIdx,
     activeChapterIdx,
   ]);
 
   const searchMatches = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return 0;
-    const text = (doc.editedText ?? doc.rawText ?? [pageContent.heading, ...pageContent.body].join(' ')).toLowerCase();
+
+    const text = (
+      doc.editedText ??
+      doc.rawText ??
+      [pageContent.heading, ...pageContent.body].join(' ')
+    ).toLowerCase();
+
     return text.split(q).length - 1;
   }, [doc.editedText, doc.rawText, pageContent, searchQuery]);
 
@@ -273,9 +253,11 @@ export function ReaderView({
         expr: currentSheet?.formulaPreview || '',
       };
     }
+
     const addr = `${colIndexToLetter(Math.max(0, selectedCell.c - 1))}${selectedCell.r + 1}`;
     const key = `${activeSheetIdx}:${selectedCell.r}:${selectedCell.c}`;
     const val = currentSheet.rows[selectedCell.r]?.[selectedCell.c] ?? '';
+
     return {
       addr,
       expr: formulas[key] || val || '(Empty)',
@@ -284,19 +266,31 @@ export function ReaderView({
 
   const filteredRows = useMemo(() => {
     if (!currentSheet) return [];
+
     const q = sheetFilter.trim().toLowerCase();
+
     return currentSheet.rows
       .map((row, origIdx) => ({ row, origIdx }))
       .filter(({ row }) => !q || row.some((c) => c.toLowerCase().includes(q)));
   }, [currentSheet, sheetFilter]);
 
+  // Android-compatible export handler
   const handleExportToDownloads = async (asOriginal = false) => {
+    if (exporting) return;
+
     setExporting(true);
     setOverflowOpen(false);
+
     try {
       const base = doc.name.replace(/\.[^.]+$/, '');
+
       if (asOriginal && blobBytes) {
-        triggerDownload(blobBytes, doc.name, doc.mimeType || 'application/octet-stream');
+        await triggerDownload(
+          blobBytes,
+          doc.name,
+          doc.mimeType || 'application/octet-stream'
+        );
+
         onToast(`Downloaded original ${doc.name}`);
         return;
       }
@@ -307,11 +301,13 @@ export function ReaderView({
 
       if (isSpreadsheet && !hasAnyAnnotations) {
         const xlsxBytes = exportSpreadsheetToXlsx(doc);
-        triggerDownload(
+
+        await triggerDownload(
           xlsxBytes,
           `${base}_edited.xlsx`,
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
         );
+
         onToast(`Saved ${base}_edited.xlsx to Downloads`);
         return;
       }
@@ -321,34 +317,61 @@ export function ReaderView({
         !hasAnyAnnotations &&
         TEXT_CODE_EXTS.has(doc.ext.toUpperCase())
       ) {
-        triggerDownload(
+        await triggerDownload(
           doc.editedText,
           `${base}_edited.${doc.ext.toLowerCase()}`,
           'text/plain;charset=utf-8'
         );
+
         onToast(`Saved ${base}_edited.${doc.ext.toLowerCase()} to Downloads`);
         return;
       }
 
       if (isImage && blobBytes) {
-        const png = await exportAnnotatedImagePng(blobBytes, doc.mimeType, annotations);
-        triggerDownload(png, `${base}_annotated.png`, 'image/png');
+        const png = await exportAnnotatedImagePng(
+          blobBytes,
+          doc.mimeType,
+          annotations
+        );
+
+        await triggerDownload(png, `${base}_annotated.png`, 'image/png');
+
         onToast(`Saved ${base}_annotated.png to Downloads`);
         return;
       }
 
       if ((isAudio || isVideo || isZip) && blobBytes) {
-        triggerDownload(blobBytes, doc.name, doc.mimeType || 'application/octet-stream');
+        await triggerDownload(
+          blobBytes,
+          doc.name,
+          doc.mimeType || 'application/octet-stream'
+        );
+
         onToast(`Downloaded ${doc.name}`);
         return;
       }
 
-      const pdfBytes = await buildExportedAnnotatedPdf(doc, allAnnotations, blobBytes);
-      const outName = hasAnyAnnotations ? `${base}_annotated.pdf` : `${base}.pdf`;
-      triggerDownload(pdfBytes, outName, 'application/pdf');
+      const pdfBytes = await buildExportedAnnotatedPdf(
+        doc,
+        allAnnotations,
+        blobBytes
+      );
+
+      const outName = hasAnyAnnotations
+        ? `${base}_annotated.pdf`
+        : `${base}.pdf`;
+
+      await triggerDownload(pdfBytes, outName, 'application/pdf');
+
       onToast(`Saved ${outName} to Downloads`);
-    } catch {
-      onToast('Export failed for this file');
+    } catch (error) {
+      console.error('[DOCURA READER EXPORT ERROR]', error);
+
+      onToast(
+        error instanceof Error
+          ? `Export failed: ${error.message}`
+          : 'Export failed for this file'
+      );
     } finally {
       setExporting(false);
     }
@@ -359,17 +382,20 @@ export function ReaderView({
     (isPdf && liveTotalPages > 1) ||
     (isPresentation && liveTotalPages > 1) ||
     (isEpub && liveTotalPages > 1);
+
   const isZoomed = scale > 1.03;
 
   const navCurrent = isPresentation
     ? activeSlideIdx + 1
     : isEpub
-    ? activeChapterIdx + 1
-    : doc.currentPage;
+      ? activeChapterIdx + 1
+      : doc.currentPage;
+
   const navTotal = liveTotalPages;
 
   const goToNavPage = (nextOneBased: number) => {
     const clamped = Math.max(1, Math.min(navTotal, nextOneBased));
+
     if (isPresentation) {
       setActiveSlideIdx(clamped - 1);
       onChangePage(doc.id, clamped);
@@ -383,7 +409,7 @@ export function ReaderView({
 
   return (
     <div className="min-h-screen w-full bg-light-background flex flex-col relative pb-24">
-      {/* Clean Format-Native Top Bar (NO PDF/Word/Excel/PPTX switcher buttons) */}
+      {/* Clean Format-Native Top Bar */}
       <header className="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-sm border-b border-light-outline-variant px-gutter-sm lg:px-6 safe-reader-bar flex items-center justify-between gap-gutter-xs">
         <div className="flex items-center gap-gutter-xs min-w-0 flex-1">
           <button
@@ -516,13 +542,11 @@ export function ReaderView({
             rotationDeg={doc.rotationDeg || 0}
             disabled={!canPinchZoom}
           >
-            {/* Loading guard only while reading raw IndexedDB binary */}
             {!blobLoaded && doc.hasBlob ? (
               <div className="bg-light-surface rounded-xl border border-light-outline-variant p-14 text-center text-light-on-surface-variant font-body text-body-md">
                 Opening {doc.name}...
               </div>
             ) : isPdf ? (
-              /* ---- DEDICATED PDF READER ---- */
               <section className="relative bg-white rounded-lg border border-light-outline-variant shadow-[0_3px_18px_rgba(23,25,31,0.08)] overflow-hidden min-h-[540px]">
                 {doc.watermarkText && (
                   <div
@@ -578,18 +602,12 @@ export function ReaderView({
                     {pageContent.bullets && (
                       <ul className="flex flex-col gap-2 pl-5 list-disc text-light-on-surface">
                         {pageContent.bullets.map((b) => (
-                          <li key={b} className="font-body text-body-md">
-                            {b}
-                          </li>
+                          <li key={b} className="font-body text-body-md">{b}</li>
                         ))}
                       </ul>
                     )}
                     {annotations.length > 0 && (
-                      <svg
-                        viewBox="0 0 358 520"
-                        preserveAspectRatio="none"
-                        className="pointer-events-none absolute inset-0 w-full h-full"
-                      >
+                      <svg viewBox="0 0 358 520" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 w-full h-full">
                         {annotations.map((ann) => (
                           <AnnotationSvgElement key={ann.id} ann={ann} />
                         ))}
@@ -599,49 +617,33 @@ export function ReaderView({
                 )}
               </section>
             ) : isWord ? (
-              /* ---- DEDICATED WORD / DOCX READER ---- */
               <section className="relative bg-white rounded-md border border-light-outline-variant shadow-[0_4px_20px_rgba(23,25,31,0.07)] px-7 py-9 sm:px-14 sm:py-12 min-h-[680px]">
                 {blobBytes && doc.ext === 'DOCX' && doc.editedText === undefined ? (
-                  <RealDocxView
-                    bytes={blobBytes}
-                    fallbackTitle={doc.name}
-                    onMeta={handleDocxMeta}
-                  />
+                  <RealDocxView bytes={blobBytes} fallbackTitle={doc.name} onMeta={handleDocxMeta} />
                 ) : (
                   <div className="flex flex-col gap-4 max-w-[68ch] mx-auto">
                     <h2 className="font-headline text-2xl sm:text-3xl text-[#17191F] pb-3 border-b border-light-outline-variant">
-                      {doc.editedText !== undefined
-                        ? doc.displayTitle
-                        : pageContent.heading}
+                      {doc.editedText !== undefined ? doc.displayTitle : pageContent.heading}
                     </h2>
                     {(doc.editedText !== undefined
                       ? doc.editedText.split(/\n{2,}/)
                       : pageContent.body
                     ).map((p, idx) => (
-                      <p
-                        key={idx}
-                        className="font-body text-[15px] text-[#1D2026] leading-[1.75] whitespace-pre-wrap"
-                      >
+                      <p key={idx} className="font-body text-[15px] text-[#1D2026] leading-[1.75] whitespace-pre-wrap">
                         {renderHighlightText(p, searchQuery)}
                       </p>
                     ))}
                     {pageContent.bullets && doc.editedText === undefined && (
                       <ul className="list-disc pl-6 space-y-1.5 text-[#1D2026]">
                         {pageContent.bullets.map((b) => (
-                          <li key={b} className="font-body text-[15px]">
-                            {b}
-                          </li>
+                          <li key={b} className="font-body text-[15px]">{b}</li>
                         ))}
                       </ul>
                     )}
                   </div>
                 )}
                 {annotations.length > 0 && (
-                  <svg
-                    viewBox="0 0 358 520"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none absolute inset-0 w-full h-full"
-                  >
+                  <svg viewBox="0 0 358 520" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 w-full h-full">
                     {annotations.map((ann) => (
                       <AnnotationSvgElement key={ann.id} ann={ann} />
                     ))}
@@ -649,22 +651,17 @@ export function ReaderView({
                 )}
               </section>
             ) : isSpreadsheet && currentSheet ? (
-              /* ---- DEDICATED EXCEL / SPREADSHEET READER ---- */
               <section className="bg-light-surface rounded-xl border border-light-outline-variant overflow-hidden shadow-[0_3px_16px_rgba(23,25,31,0.06)] flex flex-col">
-                {/* Authentic Formula Bar */}
                 <div className="bg-light-surface-container-low border-b border-light-outline-variant px-3 py-2 flex items-center gap-2.5">
                   <span className="px-2 py-1 rounded bg-light-surface border border-light-outline-variant font-mono text-xs text-light-on-surface font-semibold min-w-[44px] text-center">
                     {selectedCellMeta.addr}
                   </span>
-                  <span className="font-serif italic text-sm text-doc-excel-fg font-semibold select-none">
-                    fx
-                  </span>
+                  <span className="font-serif italic text-sm text-doc-excel-fg font-semibold select-none">fx</span>
                   <div className="flex-1 px-2.5 py-1 rounded bg-light-surface border border-light-outline-variant font-mono text-xs text-light-on-surface truncate min-h-[28px]">
                     {selectedCellMeta.expr}
                   </div>
                 </div>
 
-                {/* Scrollable Spreadsheet Grid */}
                 <div className="overflow-auto max-h-[68vh]">
                   <table className="w-full border-collapse text-left">
                     <thead className="sticky top-0 z-10">
@@ -683,15 +680,14 @@ export function ReaderView({
                     </thead>
                     <tbody className="divide-y divide-light-outline-variant">
                       {filteredRows.map(({ row, origIdx }) => {
-                        const isTotal =
-                          currentSheet.totalRow && origIdx === currentSheet.rows.length - 1;
+                        const isTotal = currentSheet.totalRow && origIdx === currentSheet.rows.length - 1;
+
                         return (
                           <tr key={origIdx} className={isTotal ? 'bg-light-primary-container/35' : 'bg-white'}>
                             {row.map((cell, cIdx) => {
-                              const isSelected =
-                                selectedCell?.r === origIdx && selectedCell?.c === cIdx;
-                              const isEditing =
-                                editingCell?.r === origIdx && editingCell?.c === cIdx;
+                              const isSelected = selectedCell?.r === origIdx && selectedCell?.c === cIdx;
+                              const isEditing = editingCell?.r === origIdx && editingCell?.c === cIdx;
+
                               return (
                                 <td
                                   key={cIdx}
@@ -731,13 +727,11 @@ export function ReaderView({
                                       className="w-full h-full min-w-[96px] px-2.5 py-2 bg-white font-mono text-xs text-light-on-surface outline-2 outline-doc-excel-fg"
                                     />
                                   ) : (
-                                    <div
-                                      className={`px-2.5 py-2 min-h-[34px] min-w-[80px] whitespace-nowrap ${
-                                        isTotal
-                                          ? 'font-semibold font-mono text-xs text-light-on-surface'
-                                          : 'font-mono text-xs text-light-on-surface tabular-nums'
-                                      }`}
-                                    >
+                                    <div className={`px-2.5 py-2 min-h-[34px] min-w-[80px] whitespace-nowrap ${
+                                      isTotal
+                                        ? 'font-semibold font-mono text-xs text-light-on-surface'
+                                        : 'font-mono text-xs text-light-on-surface tabular-nums'
+                                    }`}>
                                       {cell}
                                     </div>
                                   )}
@@ -751,7 +745,6 @@ export function ReaderView({
                   </table>
                 </div>
 
-                {/* Sheet Tabs Bar */}
                 <div className="bg-light-surface-container-low border-t border-light-outline-variant px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto">
                   {doc.spreadsheet?.sheets.map((s, idx) => (
                     <button
@@ -777,7 +770,6 @@ export function ReaderView({
                 </div>
               </section>
             ) : isPresentation ? (
-              /* ---- DEDICATED POWERPOINT (.PPTX) SLIDE READER ---- */
               blobBytes && doc.ext === 'PPTX' ? (
                 <RealPptxDeckView
                   bytes={blobBytes}
@@ -792,34 +784,25 @@ export function ReaderView({
                 <section className="flex flex-col gap-4">
                   {(() => {
                     const s = doc.slides[Math.min(activeSlideIdx, doc.slides.length - 1)];
+
                     return (
                       <div className="bg-white rounded-xl border border-light-outline-variant p-8 sm:p-12 shadow-[0_4px_20px_rgba(23,25,31,0.08)] aspect-[16/9] flex flex-col justify-between">
                         <span className="self-start px-2.5 py-0.5 rounded-sm bg-doc-ppt-bg text-doc-ppt-fg font-mono text-mono-sm">
                           SLIDE {String(s.number).padStart(2, '0')} / {doc.slides!.length}
                         </span>
                         <div className="flex flex-col gap-3">
-                          <h2 className="font-headline text-2xl sm:text-4xl text-light-on-surface">
-                            {s.title}
-                          </h2>
-                          <p className="font-body text-base text-light-on-surface-variant max-w-2xl leading-relaxed">
-                            {s.subtitle}
-                          </p>
+                          <h2 className="font-headline text-2xl sm:text-4xl text-light-on-surface">{s.title}</h2>
+                          <p className="font-body text-base text-light-on-surface-variant max-w-2xl leading-relaxed">{s.subtitle}</p>
                           {s.metric && (
                             <div className="pt-2">
-                              <span className="font-headline text-4xl text-light-primary tabular-nums">
-                                {s.metric}
-                              </span>
-                              <span className="ml-2 font-body text-sm text-light-on-surface-variant">
-                                {s.metricLabel}
-                              </span>
+                              <span className="font-headline text-4xl text-light-primary tabular-nums">{s.metric}</span>
+                              <span className="ml-2 font-body text-sm text-light-on-surface-variant">{s.metricLabel}</span>
                             </div>
                           )}
                         </div>
                         <div className="pt-3 border-t border-light-outline-variant flex items-center justify-between text-xs text-light-on-surface-variant">
                           <span>{s.footer}</span>
-                          <span className="font-mono text-light-primary">
-                            {String(s.number).padStart(2, '0')}
-                          </span>
+                          <span className="font-mono text-light-primary">{String(s.number).padStart(2, '0')}</span>
                         </div>
                       </div>
                     );
@@ -840,19 +823,14 @@ export function ReaderView({
                             : 'border border-light-outline-variant opacity-75 hover:opacity-100'
                         }`}
                       >
-                        <span className="font-mono text-[10px] text-light-primary tabular-nums">
-                          {String(s.number).padStart(2, '0')}
-                        </span>
-                        <span className="font-body text-[10px] text-light-on-surface truncate">
-                          {s.title}
-                        </span>
+                        <span className="font-mono text-[10px] text-light-primary tabular-nums">{String(s.number).padStart(2, '0')}</span>
+                        <span className="font-body text-[10px] text-light-on-surface truncate">{s.title}</span>
                       </button>
                     ))}
                   </div>
                 </section>
               ) : null
             ) : isEpub ? (
-              /* ---- DEDICATED EPUB E-BOOK READER ---- */
               blobBytes ? (
                 <RealEpubReaderView
                   bytes={blobBytes}
@@ -872,9 +850,7 @@ export function ReaderView({
                       </div>
                     </div>
                   )}
-                  <h2 className="font-headline text-2xl text-light-on-surface mb-4">
-                    {pageContent.heading}
-                  </h2>
+                  <h2 className="font-headline text-2xl text-light-on-surface mb-4">{pageContent.heading}</h2>
                   <div className="space-y-4 font-serif text-[17px] leading-[1.8] text-light-on-surface">
                     {pageContent.body.map((p, i) => (
                       <p key={i}>{renderHighlightText(p, searchQuery)}</p>
@@ -883,15 +859,10 @@ export function ReaderView({
                 </article>
               )
             ) : (isImage || isAudio || isVideo) && blobBytes ? (
-              /* ---- DEDICATED IMAGE / AUDIO / VIDEO VIEWER ---- */
               <div className="relative">
                 <RealMediaView doc={doc} bytes={blobBytes} />
                 {isImage && annotations.length > 0 && (
-                  <svg
-                    viewBox="0 0 358 520"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none absolute inset-0 w-full h-full z-10"
-                  >
+                  <svg viewBox="0 0 358 520" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 w-full h-full z-10">
                     {annotations.map((ann) => (
                       <AnnotationSvgElement key={ann.id} ann={ann} />
                     ))}
@@ -899,19 +870,16 @@ export function ReaderView({
                 )}
               </div>
             ) : isZip && blobBytes ? (
-              /* ---- DEDICATED ZIP ARCHIVE EXPLORER ---- */
               <section className="bg-light-surface rounded-xl border border-light-outline-variant p-6 shadow-[0_2px_12px_rgba(23,25,31,0.05)]">
                 <RealArchiveView doc={doc} bytes={blobBytes} onToast={onToast} />
               </section>
             ) : isTextOrCode ? (
-              /* ---- DEDICATED TEXT / MARKDOWN / JSON / HTML / CODE VIEWER ---- */
               <RealTextCodeView
                 ext={doc.ext}
                 text={doc.editedText ?? doc.rawText ?? getDocPlainText(doc)}
                 searchQuery={searchQuery}
               />
             ) : (
-              /* ---- FALLBACK FOR PRELOADED MEDIA / OTHER BINARY ---- */
               <section className="bg-light-surface rounded-xl border border-light-outline-variant p-10 text-center flex flex-col items-center gap-3">
                 <div className="w-14 h-14 rounded-2xl bg-light-surface-container text-light-on-surface-variant flex items-center justify-center">
                   <Icon name={isAudio ? 'headphones' : isVideo ? 'videocam' : isZip ? 'folder_zip' : 'draft'} size={28} />
@@ -931,7 +899,7 @@ export function ReaderView({
         </div>
       </main>
 
-      {/* Clean Floating Bottom Bar — NO +/- zoom buttons! */}
+      {/* Clean Floating Bottom Bar */}
       {((showPageNav && showPageNumbers) || isZoomed) && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 bg-light-surface/95 backdrop-blur-md border border-light-outline-variant rounded-full px-3 py-1.5 shadow-[0_6px_24px_rgba(23,25,31,0.14)] flex items-center gap-1.5">
           {showPageNav && showPageNumbers && (
@@ -997,6 +965,7 @@ export function ReaderView({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-10 h-1 rounded-full bg-light-surface-container-high mx-auto lg:hidden" />
+
             <div className="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant">
               <span className="font-title text-title-md text-light-on-surface">Reader Options</span>
               <button
@@ -1008,29 +977,34 @@ export function ReaderView({
                 <Icon name="close" size={20} />
               </button>
             </div>
+
             <ul className="flex flex-col gap-gutter-xs">
               <li>
                 <button
                   type="button"
+                  disabled={exporting}
                   onClick={() => handleExportToDownloads(false)}
-                  className="w-full flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-md text-light-on-surface hover:bg-light-surface-container-low text-left min-h-[44px]"
+                  className="w-full flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-md text-light-on-surface hover:bg-light-surface-container-low text-left min-h-[44px] disabled:opacity-50"
                 >
                   <Icon name="download" size={20} className="text-light-primary" />
                   <span className="font-body text-body-md">Save / Export with Edits</span>
                 </button>
               </li>
+
               {blobBytes && (
                 <li>
                   <button
                     type="button"
+                    disabled={exporting}
                     onClick={() => handleExportToDownloads(true)}
-                    className="w-full flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-md text-light-on-surface hover:bg-light-surface-container-low text-left min-h-[44px]"
+                    className="w-full flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-md text-light-on-surface hover:bg-light-surface-container-low text-left min-h-[44px] disabled:opacity-50"
                   >
                     <Icon name="file_download" size={20} className="text-light-on-surface-variant" />
                     <span className="font-body text-body-md">Download Original File</span>
                   </button>
                 </li>
               )}
+
               {showPageNav && (
                 <li>
                   <button
@@ -1046,6 +1020,7 @@ export function ReaderView({
                   </button>
                 </li>
               )}
+
               <li>
                 <button
                   type="button"
@@ -1089,10 +1064,12 @@ export function ReaderView({
                 <Icon name="close" size={20} />
               </button>
             </div>
+
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
               {Array.from({ length: Math.min(navTotal, 40) }, (_, idx) => {
                 const p = idx + 1;
                 const active = p === navCurrent;
+
                 return (
                   <button
                     key={p}
